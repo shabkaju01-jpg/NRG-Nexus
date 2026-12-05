@@ -32,3 +32,8 @@ zip/
 # IDE
 .idea/
 
+
+# Build artifacts
+*.egg-info/
+dist/
+build/
