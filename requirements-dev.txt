@@ -4,3 +4,4 @@ mypy
 jsonschema
 PyYAML
 pip-audit
+pytest-cov
