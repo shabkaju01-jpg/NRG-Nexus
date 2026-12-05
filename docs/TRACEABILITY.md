@@ -2,7 +2,7 @@
 | Requirement | Acceptance | Planned test | Status |
 |---|---|---|---|
 | FR-01 | FR-01-AC1 | tests/test_phase_01.py | implemented |
-| FR-02 | FR-02-AC1 | tests/test_phase_02.py | planned |
+| FR-02 | FR-02-AC1 | tests/unit/ingestion/, tests/integration/, tests/security/ | implemented |
 | FR-03 | FR-03-AC1 | tests/test_phase_03.py | planned |
 | FR-04 | FR-04-AC1 | tests/test_phase_04.py | planned |
 | FR-05 | FR-05-AC1 | tests/test_phase_05.py | planned |
