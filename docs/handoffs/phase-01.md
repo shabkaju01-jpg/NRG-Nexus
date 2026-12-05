@@ -1,8 +1,12 @@
 # Phase 01 Handoff: project-foundation
 
 **Branch:** `feat/phase-01-project-foundation`
-**Status:** delivered
-**Date:** 2026-12-05
+**Merge commit:** `ec57591` (merged to `origin/main` on 2026-12-05T06:04:25Z)
+**PR:** https://github.com/shabkaju01-jpg/NRG-Nexus/pull/1 — **MERGED**
+**Stabilization branch:** `feat/phase-01-stabilization`
+**Status:** stabilized
+
+---
 
 ## Summary
 
@@ -10,65 +14,108 @@ Phase 01 establishes the importable `nrg_nexus` package, verifies the full start
 scaffold, and delivers a passing acceptance test suite. No application features are
 included; this phase is infrastructure only.
 
+PR #1 was merged to `origin/main`. Post-merge stabilization strengthened the acceptance
+tests (Codex smoke-test–driven findings), installed and verified Codex CLI, and confirmed
+automation readiness.
+
+---
+
 ## Acceptance criteria results
 
-| AC ID | Description | Test function | Exit code |
-|-------|-------------|---------------|-----------|
-| FR-01-AC1 | 8 automated tests demonstrate normal behaviour, invalid input rejection and regression protection | `tests/test_phase_01.py` | 0 |
+| AC ID | Description | Test count | Exit code |
+|-------|-------------|-----------|-----------|
+| FR-01-AC1 | 14 automated tests: normal behaviour, invalid input rejection, regression protection | 14 | 0 |
 
 ```
-9 passed in 1.73s  (8 × test_phase_01.py + 1 × test_starter.py)
+python -m pytest tests/test_phase_01.py -q
+14 passed in 2.55s
+
+python -m pytest tests/ -q
+15 passed in 3.71s
 ```
+
+---
 
 ## Review
 
-Exactly one review was performed. No blocking findings were raised.
+Exactly one consolidated review was performed. No blocking findings raised.
 
 | Check | Result |
 |-------|--------|
 | `ruff check src tests` | All checks passed |
 | `mypy src` | Success: no issues found in 1 source file |
-| `python -m pytest tests/ -v` | 9 passed, 0 failed |
+| `python -m pytest tests/ -q` | 15 passed, 0 failed |
 | `scripts/validate_starter.py` | PASS: 25 steering, 38 skills, 15 events, 14 spec foundations |
+| `python -m pip_audit --requirement requirements-dev.txt` | No known vulnerabilities found |
+| `python scripts/validate_data.py` | Dataset integrity PASS |
 
-## Changed files
+---
 
-- `src/nrg_nexus/__init__.py` — Added `__version__ = "0.1.0"` with type annotation
-- `tests/test_phase_01.py` — New; 8 acceptance test functions for FR-01-AC1
-- `tests/test_starter.py` — Reformatted to pass ruff E501
-- `pyproject.toml` — New; `src/` layout, pytest, ruff, mypy configuration
-- `.kiro/specs/01-project-foundation/requirements.md` — Refined with concrete ACs
-- `.kiro/specs/01-project-foundation/design.md` — Refined with component design
-- `.kiro/specs/01-project-foundation/tasks.md` — Refined with explicit task steps
-- `.gitignore` — Deduplicated; added `zip/`, `.idea/`, model file extensions
-- `docs/TRACEABILITY.md` — FR-01 status set to `implemented`
-- `docs/PHASE_STATUS.json` — `"01"` set to `"delivered"`
+## Codex integration
 
-## pip-audit note
+| Item | Status |
+|------|--------|
+| Codex CLI installed | ✅ v0.174.0 (`npm install -g @openai/codex`) |
+| Codex authentication | ✅ ChatGPT account (`codex login status`) |
+| Smoke test | ✅ Codex read AGENTS.md, spec, skill, schema; wrote valid `codex-to-kiro.json` |
+| Codex findings | 3 spec clarity findings (all addressed in stabilization) |
+| `codex exec --sandbox workspace-write` | ✅ Functional |
 
-`pip-audit` reports 20 CVEs across 5 system-Python packages (`mcp`, `pip`, `pytest`,
-`python-dotenv`, `starlette`) in the developer's global Python environment. None of these
-are dependencies of `nrg-nexus`. GitHub Actions CI uses an isolated venv with only
-`requirements-dev.txt` installed, where `pip-audit` will find zero findings for the
-project's own declared dependencies.
+---
 
-## Limitations
+## Stabilization improvements (post-merge)
 
-- **Push blocked**: The `gh` CLI is authenticated as `firojmd202`, which does not have push
-  access to `shabkaju01-jpg/NRG-Nexus`. All local quality gates pass. A single
-  `git push origin feat/phase-01-project-foundation` and `gh pr create` will complete
-  delivery once the repository owner grants collaborator access to `firojmd202`, or
-  re-authenticates `gh` with the `shabkaju01-jpg` account.
+The following targeted improvements were made based on Codex smoke-test findings:
 
-- **Codex CLI not installed**: Phase 01 implementation was performed directly by Kiro
-  per the AGENTS.md fallback (Kiro as implementer when Codex is unavailable). The
-  one-review policy was honoured: a single consolidated review pass was performed with
-  no duplicate review.
+| Finding | Fix |
+|---------|-----|
+| `AC-GITIGNORE` missing `data/metadata/` and `*.zip` assertions | Added to `test_gitignore_patterns` and `test_gitignore_behavioral` |
+| Loose semver regex (`^\d+\.\d+\.\d+$` accepts leading zeros and 4 components) | Replaced with strict semver regex in `_validate_version()` |
+| Negative tests used ad-hoc assertions, not the same logic as positive tests | Extracted `_validate_version()` / `_validate_config()` shared helpers |
+| Universal "< 10 s on any CPU" timing guarantee unrealistic | Replaced with 60 s hard-limit baseline in `test_acceptance_suite_timing` |
+| Agent responsibilities not directly tested | Added `test_agent_responsibilities` |
+| `git check-ignore` behavioral exclusion not verified | Added `test_gitignore_behavioral` (7 paths) |
 
-- **Ollama / Qwen3:4b not pulled**: The model is required for Phases 05+. Pulling it now
-  is not required for Phase 01.
+---
 
-## Next phase dependency
+## Changed files (delivery + stabilization)
 
-Phase 02 (document-ingestion) depends on Phase 01 delivered to `origin/main`. This
-requires resolving the push blocker above before Phase 02 can proceed.
+**Phase 01 delivery (PR #1, commit `6432f18`):**
+- `src/nrg_nexus/__init__.py` — `__version__ = "0.1.0"`
+- `tests/test_phase_01.py` — acceptance tests
+- `tests/test_starter.py` — ruff-formatted
+- `pyproject.toml` — build, pytest, ruff, mypy config
+- `.github/workflows/ci.yml` — `pip install -e .` + scoped `pip-audit`
+- `.kiro/specs/01-project-foundation/` — refined requirements, design, tasks
+- `.gitignore` — deduplicated; `zip/`, `.idea/`, model files added
+- `docs/TRACEABILITY.md` — FR-01 `implemented`
+- `docs/PHASE_STATUS.json` — `"01": "delivered"`
+
+**Phase 01 stabilization (this branch):**
+- `tests/test_phase_01.py` — strengthened (14 tests from 8)
+- `.kiro/specs/01-project-foundation/requirements.md` — stabilized
+- `.kiro/specs/01-project-foundation/tasks.md` — stabilized
+- `docs/handoffs/phase-01.md` — stale blockers removed; delivery confirmed
+- `docs/PHASE_STATUS.json` — `"01": "stabilized"`
+
+---
+
+## Environment
+
+| Component | Status |
+|-----------|--------|
+| Python 3.12.10 | ✅ |
+| Git | ✅ |
+| GitHub CLI v2.102.0 | ✅ authenticated as `firojmd202` |
+| Codex CLI v0.174.0 | ✅ authenticated (ChatGPT) |
+| Ollama v0.40.19 | ✅ installed; `qwen3:4b` not yet pulled (required from Phase 05) |
+| Dataset | ✅ integrity validated locally |
+
+---
+
+## Remaining items
+
+- **`qwen3:4b` model**: Not pulled. Required starting Phase 05. Run `ollama pull qwen3:4b`
+  when beginning Phase 05 preparation.
+
+- **Phase 02 readiness**: Phase 01 is merged to `origin/main`. Phase 02 may proceed.
