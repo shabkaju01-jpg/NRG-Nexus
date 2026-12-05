@@ -1,4 +1,4 @@
-from enum import Enum
+from enum import StrEnum
 from typing import Annotated, Literal
 
 from pydantic import (
@@ -14,7 +14,7 @@ SHA256 = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 OutcomeStatus = Literal["new", "unchanged", "modified", "skipped", "failed"]
 
 
-class SegmentType(str, Enum):
+class SegmentType(StrEnum):
     PARAGRAPH = "paragraph"
     HEADING = "heading"
     TABLE_CELL = "table_cell"
@@ -30,14 +30,14 @@ class ContentSegment(BaseModel):
     text: str
 
 
-class SourceType(str, Enum):
+class SourceType(StrEnum):
     PUBLIC_SUMMARY = "public_summary"
     SYNTHETIC = "synthetic"
     REFERENCE = "reference"
     EXTERNAL_MARKET = "external_market"
 
 
-class ExtractionStatus(str, Enum):
+class ExtractionStatus(StrEnum):
     SUCCESS = "success"
     PARTIAL = "partial"
     FAILED = "failed"

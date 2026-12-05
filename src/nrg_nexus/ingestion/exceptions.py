@@ -1,7 +1,7 @@
-from enum import Enum
+from enum import StrEnum
 
 
-class IngestionErrorCode(str, Enum):
+class IngestionErrorCode(StrEnum):
     SOURCE_NOT_ALLOWED = "SOURCE_NOT_ALLOWED"
     FILE_NOT_FOUND = "FILE_NOT_FOUND"
     PATH_OUTSIDE_ROOT = "PATH_OUTSIDE_ROOT"
