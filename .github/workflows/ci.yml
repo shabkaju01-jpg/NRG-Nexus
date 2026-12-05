@@ -11,8 +11,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements-dev.txt
+      - run: pip install -e .
       - run: python scripts/validate_starter.py
       - run: python -m pytest tests -q
       - run: python -m ruff check src tests
       - run: python -m mypy src
-      - run: python -m pip_audit
+      - run: python -m pip_audit --requirement requirements-dev.txt
