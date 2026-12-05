@@ -1,0 +1,7 @@
+{
+  "event": "quality-gate",
+  "action": "gate",
+  "owner": "kiro",
+  "kind": "custom-orchestration-event",
+  "failure": "stop or bounded remediation"
+}

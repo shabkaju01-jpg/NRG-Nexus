@@ -1,0 +1,6 @@
+pytest
+ruff
+mypy
+jsonschema
+PyYAML
+pip-audit

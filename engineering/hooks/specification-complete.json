@@ -1,0 +1,7 @@
+{
+  "event": "specification-complete",
+  "action": "handoff",
+  "owner": "kiro",
+  "kind": "custom-orchestration-event",
+  "failure": "stop or bounded remediation"
+}

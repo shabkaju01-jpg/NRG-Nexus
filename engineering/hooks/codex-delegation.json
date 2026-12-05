@@ -1,0 +1,7 @@
+{
+  "event": "codex-delegation",
+  "action": "invoke",
+  "owner": "kiro",
+  "kind": "custom-orchestration-event",
+  "failure": "stop or bounded remediation"
+}

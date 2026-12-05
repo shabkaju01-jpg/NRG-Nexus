@@ -1,0 +1,7 @@
+{
+  "event": "project-initialize",
+  "action": "validate_starter",
+  "owner": "kiro",
+  "kind": "custom-orchestration-event",
+  "failure": "stop or bounded remediation"
+}

@@ -1,0 +1,7 @@
+{
+  "event": "implementation-complete",
+  "action": "report",
+  "owner": "kiro",
+  "kind": "custom-orchestration-event",
+  "failure": "stop or bounded remediation"
+}

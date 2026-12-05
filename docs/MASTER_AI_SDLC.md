@@ -1,0 +1,3 @@
+# MASTER AI-SDLC v5.0
+ChatGPT plans; Kiro specifies, creates branch, orchestrates, documents, commits, pushes and opens PR; Codex implements, tests, performs one consolidated review and verifies acceptance. No routine human review. Maximum three remediation attempts; stop on persistent blockers. Never force push, merge, bypass permissions, weaken tests or commit secrets. No automatic merge. Next phase waits for dependencies on main. Record evidence, not invented results.
+Stages: specification → implementation → one review → remediation → acceptance → documentation → local gate → commit → push → PR → CI. Kiro owns release. Use explicit test IDs and actual exit codes. CI failure returns to Codex for targeted fixes, not another full review.

@@ -1,0 +1,369 @@
+{
+  "01": {
+    "name": "project-foundation",
+    "spec": ".kiro/specs/01-project-foundation",
+    "skills": [
+      "spec-driven-development",
+      "architecture-design",
+      "agent-orchestration",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [],
+    "checks": [
+      {
+        "id": "FR-01-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_01.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "02": {
+    "name": "document-ingestion",
+    "spec": ".kiro/specs/02-document-ingestion",
+    "skills": [
+      "document-ingestion",
+      "data-validation",
+      "data-provenance",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "01"
+    ],
+    "checks": [
+      {
+        "id": "FR-02-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_02.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "03": {
+    "name": "embedding-and-indexing",
+    "spec": ".kiro/specs/03-embedding-and-indexing",
+    "skills": [
+      "embedding-engineering",
+      "performance-optimization",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "02"
+    ],
+    "checks": [
+      {
+        "id": "FR-03-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_03.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "04": {
+    "name": "hybrid-retrieval",
+    "spec": ".kiro/specs/04-hybrid-retrieval",
+    "skills": [
+      "hybrid-retrieval",
+      "reranking",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "03"
+    ],
+    "checks": [
+      {
+        "id": "FR-04-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_04.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "05": {
+    "name": "grounded-generation",
+    "spec": ".kiro/specs/05-grounded-generation",
+    "skills": [
+      "llm-integration",
+      "prompt-engineering",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "04"
+    ],
+    "checks": [
+      {
+        "id": "FR-05-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_05.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "06": {
+    "name": "query-intelligence",
+    "spec": ".kiro/specs/06-query-intelligence",
+    "skills": [
+      "query-intelligence",
+      "safe-sql",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "05"
+    ],
+    "checks": [
+      {
+        "id": "FR-06-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_06.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "07": {
+    "name": "agentic-rag",
+    "spec": ".kiro/specs/07-agentic-rag",
+    "skills": [
+      "agentic-rag",
+      "security-engineering",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "06"
+    ],
+    "checks": [
+      {
+        "id": "FR-07-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_07.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "08": {
+    "name": "knowledge-graph",
+    "spec": ".kiro/specs/08-knowledge-graph",
+    "skills": [
+      "knowledge-graph",
+      "data-provenance",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "07"
+    ],
+    "checks": [
+      {
+        "id": "FR-08-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_08.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "09": {
+    "name": "graph-rag",
+    "spec": ".kiro/specs/09-graph-rag",
+    "skills": [
+      "graph-rag",
+      "rag-evaluation",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "08"
+    ],
+    "checks": [
+      {
+        "id": "FR-09-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_09.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "10": {
+    "name": "energy-analytics",
+    "spec": ".kiro/specs/10-energy-analytics",
+    "skills": [
+      "energy-analytics",
+      "duckdb-engineering",
+      "safe-sql",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "09"
+    ],
+    "checks": [
+      {
+        "id": "FR-10-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_10.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "11": {
+    "name": "application-interface",
+    "spec": ".kiro/specs/11-application-interface",
+    "skills": [
+      "api-development",
+      "streamlit-development",
+      "data-visualization",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "10"
+    ],
+    "checks": [
+      {
+        "id": "FR-11-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_11.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "12": {
+    "name": "evaluation-observability",
+    "spec": ".kiro/specs/12-evaluation-observability",
+    "skills": [
+      "rag-evaluation",
+      "rag-observability",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "11"
+    ],
+    "checks": [
+      {
+        "id": "FR-12-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_12.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "13": {
+    "name": "security-hardening",
+    "spec": ".kiro/specs/13-security-hardening",
+    "skills": [
+      "security-engineering",
+      "automated-testing",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "12"
+    ],
+    "checks": [
+      {
+        "id": "FR-13-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_13.py",
+          "-q"
+        ]
+      }
+    ]
+  },
+  "14": {
+    "name": "deployment-release",
+    "spec": ".kiro/specs/14-deployment-release",
+    "skills": [
+      "github-workflow",
+      "ci-cd-engineering",
+      "documentation-engineering",
+      "automated-testing",
+      "acceptance-verification",
+      "automated-code-review"
+    ],
+    "depends_on": [
+      "13"
+    ],
+    "checks": [
+      {
+        "id": "FR-14-AC1",
+        "argv": [
+          "python",
+          "-m",
+          "pytest",
+          "tests/test_phase_14.py",
+          "-q"
+        ]
+      }
+    ]
+  }
+}

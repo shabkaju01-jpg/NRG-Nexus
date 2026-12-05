@@ -1,0 +1,19 @@
+{
+  "version": "5.0",
+  "orchestrator": "kiro",
+  "implementation": "codex",
+  "review": "codex",
+  "review_count": 1,
+  "max_remediation_attempts": 3,
+  "human_review": false,
+  "auto_merge": false,
+  "runtime": {
+    "provider": "ollama",
+    "model": "qwen3:4b",
+    "device": "cpu",
+    "num_gpu": 0,
+    "num_ctx": 4096,
+    "concurrency": 1,
+    "base_url": "http://127.0.0.1:11434"
+  }
+}

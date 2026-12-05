@@ -1,0 +1,7 @@
+{
+  "event": "pre-commit",
+  "action": "gate",
+  "owner": "kiro",
+  "kind": "custom-orchestration-event",
+  "failure": "stop or bounded remediation"
+}

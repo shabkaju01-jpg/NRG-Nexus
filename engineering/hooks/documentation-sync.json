@@ -1,0 +1,7 @@
+{
+  "event": "documentation-sync",
+  "action": "document",
+  "owner": "kiro",
+  "kind": "custom-orchestration-event",
+  "failure": "stop or bounded remediation"
+}

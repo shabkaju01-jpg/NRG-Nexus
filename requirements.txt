@@ -1,0 +1,6 @@
+chromadb
+sentence-transformers
+PyMuPDF
+python-docx
+duckdb
+kagglehub

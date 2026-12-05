@@ -1,0 +1,7 @@
+{
+  "event": "ci-failure",
+  "action": "remediate",
+  "owner": "kiro",
+  "kind": "custom-orchestration-event",
+  "failure": "stop or bounded remediation"
+}

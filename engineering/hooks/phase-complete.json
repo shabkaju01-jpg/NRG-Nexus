@@ -1,0 +1,7 @@
+{
+  "event": "phase-complete",
+  "action": "ci",
+  "owner": "kiro",
+  "kind": "custom-orchestration-event",
+  "failure": "stop or bounded remediation"
+}

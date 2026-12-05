@@ -1,0 +1,105 @@
+{
+  "01": [
+    "spec-driven-development",
+    "architecture-design",
+    "agent-orchestration",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "02": [
+    "document-ingestion",
+    "data-validation",
+    "data-provenance",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "03": [
+    "embedding-engineering",
+    "performance-optimization",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "04": [
+    "hybrid-retrieval",
+    "reranking",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "05": [
+    "llm-integration",
+    "prompt-engineering",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "06": [
+    "query-intelligence",
+    "safe-sql",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "07": [
+    "agentic-rag",
+    "security-engineering",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "08": [
+    "knowledge-graph",
+    "data-provenance",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "09": [
+    "graph-rag",
+    "rag-evaluation",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "10": [
+    "energy-analytics",
+    "duckdb-engineering",
+    "safe-sql",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "11": [
+    "api-development",
+    "streamlit-development",
+    "data-visualization",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "12": [
+    "rag-evaluation",
+    "rag-observability",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "13": [
+    "security-engineering",
+    "automated-testing",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ],
+  "14": [
+    "github-workflow",
+    "ci-cd-engineering",
+    "documentation-engineering",
+    "automated-testing",
+    "acceptance-verification",
+    "automated-code-review"
+  ]
+}

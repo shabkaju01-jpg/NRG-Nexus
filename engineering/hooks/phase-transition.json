@@ -1,0 +1,7 @@
+{
+  "event": "phase-transition",
+  "action": "dependency",
+  "owner": "kiro",
+  "kind": "custom-orchestration-event",
+  "failure": "stop or bounded remediation"
+}
