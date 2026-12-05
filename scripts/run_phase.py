@@ -19,11 +19,11 @@ def main():
  a=argparse.ArgumentParser();a.add_argument('action',choices=['prepare','invoke','verify','deliver','ci']);a.add_argument('phase');a.add_argument('--stage',nargs='+');x=a.parse_args();p=x.phase;v=read('config/phase_registry.json')[p];branch=f'feat/phase-{p}-{v["name"]}';state=f'.state/{p}'
  if x.action=='prepare':
   if output(['git','status','--porcelain']): raise SystemExit('Dirty worktree; preserve existing changes')
-  run(['git','fetch','origin','main'])
+  run(['git','fetch','origin','develop'])
   for dep in v['depends_on']:
-   status=json.loads(output(['git','show','origin/main:docs/PHASE_STATUS.json']))
+   status=json.loads(output(['git','show','origin/develop:docs/PHASE_STATUS.json']))
    if status.get(dep)!='delivered': raise SystemExit('Dependency not integrated')
-  run(['git','switch','-c',branch,'origin/main']);write(f'{state}/kiro-to-codex.json',{'phase':p,'spec':v['spec'],'skills':v['skills'],'scope':[v['name']]})
+  run(['git','switch','-c',branch,'origin/develop']);write(f'{state}/kiro-to-codex.json',{'phase':p,'spec':v['spec'],'skills':v['skills'],'scope':[v['name']]})
  elif output(['git','branch','--show-current'])!=branch: raise SystemExit('Wrong phase branch')
  elif x.action=='invoke':
   if not (R/f'{state}/kiro-to-codex.json').exists(): raise SystemExit('Missing handoff')
@@ -38,6 +38,6 @@ def main():
    q=(R/path).resolve()
    if not q.is_relative_to(R) or q==R or q.is_dir() or not q.is_file() or path.startswith('-'): raise SystemExit('Stage individual files only')
   status=read('docs/PHASE_STATUS.json');status[p]='delivered';write('docs/PHASE_STATUS.json',status)
-  run(['git','add','--',*x.stage,'docs/PHASE_STATUS.json']);run([sys.executable,'scripts/check_before_push.py']);run(['git','commit','-m',f'feat(phase-{p}): {v["name"]}']);run(['git','push','-u','origin',branch]);run(['gh','pr','create','--base','main','--head',branch,'--title',f'Phase {p}: {v["name"]}','--body-file',f'docs/handoffs/phase-{p}.md'])
+  run(['git','add','--',*x.stage,'docs/PHASE_STATUS.json']);run([sys.executable,'scripts/check_before_push.py']);run(['git','commit','-m',f'feat(phase-{p}): {v["name"]}']);run(['git','push','-u','origin',branch]);run(['gh','pr','create','--base','develop','--head',branch,'--title',f'Phase {p}: {v["name"]}','--body-file',f'docs/handoffs/phase-{p}.md'])
  elif x.action=='ci': run(['gh','pr','checks',branch,'--watch','--fail-fast'])
 if __name__=='__main__': main()
