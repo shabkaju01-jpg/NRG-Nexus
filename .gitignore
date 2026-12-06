@@ -37,3 +37,6 @@ zip/
 *.egg-info/
 dist/
 build/
+
+# Python coverage artifact
+.coverage
