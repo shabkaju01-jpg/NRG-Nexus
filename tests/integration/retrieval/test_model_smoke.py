@@ -1,4 +1,4 @@
-"""Actual-model smoke tests (marked actual_model; skipped unless ACTUAL_MODEL_TESTS=1)."""
+"""Actual-model smoke tests (marked actual_model; skipped unless ACTUAL_MODEL_TESTS=1)."""  # noqa: E501
 import os
 
 import pytest

@@ -109,7 +109,8 @@ def indexing_db_path(tmp_path: Path) -> Path:
         (gen_id,),
     )
     conn.execute(
-        "INSERT OR IGNORE INTO indexing_meta (key, value) VALUES ('active_generation_id', ?)",
+        "INSERT OR IGNORE INTO indexing_meta"
+        " (key, value) VALUES ('active_generation_id', ?)",
         (gen_id,),
     )
 
@@ -144,7 +145,8 @@ def indexing_db_path(tmp_path: Path) -> Path:
         )
         conn.execute(
             "INSERT INTO index_entries"
-            " (vector_id, generation_id, child_chunk_id, document_id, version_id, status)"
+            " (vector_id, generation_id, child_chunk_id,"
+            " document_id, version_id, status)"
             " VALUES (?, ?, ?, ?, ?, ?)",
             (f"{gen_id}:{cc_id}", gen_id, cc_id, "doc-001", "ver-001", "active"),
         )

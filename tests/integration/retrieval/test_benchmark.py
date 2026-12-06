@@ -79,7 +79,11 @@ def _make_mock_service(retrieved_map: dict):
 @pytest.fixture
 def queries_fixture(tmp_path: Path) -> Path:
     queries = [
-        {"query_id": "q-001", "query": "energy market", "relevant_chunk_ids": ["cc-001", "cc-002"]},
+        {
+            "query_id": "q-001",
+            "query": "energy market",
+            "relevant_chunk_ids": ["cc-001", "cc-002"],
+        },
         {"query_id": "q-002", "query": "solar power", "relevant_chunk_ids": ["cc-003"]},
     ]
     fixture_path = tmp_path / "queries.json"
@@ -121,7 +125,9 @@ def test_benchmark_runner_metrics_keys(tmp_path: Path, queries_fixture: Path):
 
 
 def test_benchmark_metrics_non_negative(tmp_path: Path, queries_fixture: Path):
-    service = _make_mock_service({"energy market": ["cc-001"], "solar power": ["cc-003"]})
+    service = _make_mock_service(
+        {"energy market": ["cc-001"], "solar power": ["cc-003"]}
+    )
     runner = BenchmarkRunner(service)
     output = tmp_path / "benchmark.json"
     report = runner.run(queries_fixture, output)

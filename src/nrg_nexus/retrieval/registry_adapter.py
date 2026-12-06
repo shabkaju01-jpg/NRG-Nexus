@@ -1,4 +1,4 @@
-"""Read-only adapters for the Phase 03 indexing registry and Phase 02 ingestion registry."""
+"""Read-only adapters for the Phase 03 indexing registry and Phase 02 ingestion registry."""  # noqa: E501
 import sqlite3
 from collections.abc import Iterable
 from contextlib import closing
@@ -96,7 +96,7 @@ class IndexingRegistryReader:
         return {r["child_chunk_id"]: r["parent_chunk_id"] for r in rows}
 
     def get_active_chunks_for_sync(self, generation_id: str) -> list[dict]:
-        """Return rows with child_chunk_id, payload, document_id, version_id for active chunks."""
+        """Return rows with child_chunk_id, payload, document_id, version_id for active chunks."""  # noqa: E501
         return self._read(
             "SELECT ie.child_chunk_id, cc.payload, ie.document_id, ie.version_id"
             " FROM index_entries ie"

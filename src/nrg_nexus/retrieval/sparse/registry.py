@@ -146,10 +146,8 @@ class SparseStore:
 
         # Truncate to MAX_QUERY_TERMS
         from .tokenizer import MAX_QUERY_TERMS
-        truncated = False
         if len(query_terms) > MAX_QUERY_TERMS:
             query_terms = query_terms[:MAX_QUERY_TERMS]
-            truncated = True  # caller should check; we just truncate silently here
 
         try:
             with self.connect(write=False) as conn:

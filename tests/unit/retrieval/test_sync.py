@@ -57,7 +57,8 @@ def test_sync_statistics_updated(
     service.sync()
     with store.connect(write=False) as conn:
         stat = conn.execute(
-            "SELECT total_docs, total_tokens, avgdl FROM sparse_statistics WHERE stat_id=1"
+            "SELECT total_docs, total_tokens, avgdl"
+            " FROM sparse_statistics WHERE stat_id=1"
         ).fetchone()
         assert stat["total_docs"] == 2
         assert stat["total_tokens"] > 0
@@ -107,13 +108,15 @@ def test_sync_adds_new_chunk(
 
     conn = sqlite3.connect(str(indexing_db_path))
     conn.execute(
-        "INSERT INTO child_chunks (generation_id, child_chunk_id, parent_chunk_id, payload)"
+        "INSERT INTO child_chunks"
+        " (generation_id, child_chunk_id, parent_chunk_id, payload)"
         " VALUES (?, ?, ?, ?)",
         (gen_id, new_cc_id, "pc-001", child_payload),
     )
     conn.execute(
         "INSERT INTO index_entries"
-        " (vector_id, generation_id, child_chunk_id, document_id, version_id, status)"
+        " (vector_id, generation_id, child_chunk_id,"
+        " document_id, version_id, status)"
         " VALUES (?, ?, ?, ?, ?, ?)",
         (f"{gen_id}:{new_cc_id}", gen_id, new_cc_id, "doc-001", "ver-001", "active"),
     )

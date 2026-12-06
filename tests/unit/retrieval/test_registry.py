@@ -63,7 +63,9 @@ def test_active_version_validator_passes_valid(indexing_db_path, ingestion_db_pa
     assert len(warnings) == 0
 
 
-def test_active_version_validator_excludes_retired(indexing_db_path, ingestion_db_path, tmp_path):
+def test_active_version_validator_excludes_retired(
+    indexing_db_path, ingestion_db_path, tmp_path
+):
     """Retired chunk should be excluded."""
     import sqlite3
     # Mark cc-001 as retired
@@ -100,7 +102,10 @@ def test_active_version_validator_excludes_stale(indexing_db_path, ingestion_db_
             "success", "2024-01-02T00:00:00+00:00",
         ),
     )
-    conn.execute("UPDATE documents SET current_version_id='ver-002' WHERE document_id='doc-001'")
+    conn.execute(
+        "UPDATE documents SET current_version_id='ver-002'"
+        " WHERE document_id='doc-001'"
+    )
     conn.commit()
     conn.close()
 

@@ -44,13 +44,15 @@ def test_sparse_statistics_has_one_row(conn):
 def test_sparse_documents_unique_chunk_id(conn):
     conn.execute(
         "INSERT INTO sparse_documents"
-        " (child_chunk_id, document_id, version_id, generation_id, token_count, indexed_at)"
+        " (child_chunk_id, document_id, version_id,"
+        " generation_id, token_count, indexed_at)"
         " VALUES ('cc1', 'doc1', 'v1', 'gen1', 10, '2024-01-01')"
     )
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute(
             "INSERT INTO sparse_documents"
-            " (child_chunk_id, document_id, version_id, generation_id, token_count, indexed_at)"
+            " (child_chunk_id, document_id, version_id,"
+            " generation_id, token_count, indexed_at)"
             " VALUES ('cc1', 'doc2', 'v1', 'gen1', 5, '2024-01-01')"
         )
 
@@ -72,7 +74,8 @@ def test_postings_cascade_delete_on_term(conn):
     # Insert a term, doc, and posting; delete term; posting should cascade
     conn.execute(
         "INSERT INTO sparse_documents"
-        " (child_chunk_id, document_id, version_id, generation_id, token_count, indexed_at)"
+        " (child_chunk_id, document_id, version_id,"
+        " generation_id, token_count, indexed_at)"
         " VALUES ('cc1', 'doc1', 'v1', 'gen1', 5, '2024-01-01')"
     )
     conn.execute(
@@ -83,7 +86,8 @@ def test_postings_cascade_delete_on_term(conn):
         "SELECT sparse_doc_id FROM sparse_documents WHERE child_chunk_id='cc1'"
     ).fetchone()[0]
     conn.execute(
-        "INSERT INTO sparse_postings (term_id, sparse_doc_id, term_freq) VALUES (?, ?, 1)",
+        "INSERT INTO sparse_postings"
+        " (term_id, sparse_doc_id, term_freq) VALUES (?, ?, 1)",
         (term_id, doc_id),
     )
     conn.commit()
@@ -101,7 +105,8 @@ def test_token_count_check_constraint(conn):
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute(
             "INSERT INTO sparse_documents"
-            " (child_chunk_id, document_id, version_id, generation_id, token_count, indexed_at)"
+            " (child_chunk_id, document_id, version_id,"
+            " generation_id, token_count, indexed_at)"
             " VALUES ('cc2', 'doc1', 'v1', 'gen1', 0, '2024-01-01')"
         )
         conn.commit()
@@ -111,7 +116,8 @@ def test_sync_runs_status_check_constraint(conn):
     with pytest.raises(sqlite3.IntegrityError):
         conn.execute(
             "INSERT INTO sparse_sync_runs"
-            " (run_id, started_at, generation_id, documents_added, documents_removed, status)"
+            " (run_id, started_at, generation_id,"
+            " documents_added, documents_removed, status)"
             " VALUES ('r1', '2024', 'gen1', 0, 0, 'invalid_status')"
         )
         conn.commit()

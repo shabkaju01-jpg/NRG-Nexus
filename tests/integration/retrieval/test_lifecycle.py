@@ -26,8 +26,16 @@ def make_service(tmp_path, indexing_db_path, ingestion_db_path, provider=None):
     )
 
     config = RetrievalConfig(
-        sparse_db_path=sparse_db.relative_to(tmp_path) if sparse_db.is_relative_to(tmp_path) else Path("sparse.sqlite3"),
-        report_dir=report_dir.relative_to(tmp_path) if report_dir.is_relative_to(tmp_path) else Path("reports"),
+        sparse_db_path=(
+            sparse_db.relative_to(tmp_path)
+            if sparse_db.is_relative_to(tmp_path)
+            else Path("sparse.sqlite3")
+        ),
+        report_dir=(
+            report_dir.relative_to(tmp_path)
+            if report_dir.is_relative_to(tmp_path)
+            else Path("reports")
+        ),
         indexing=IndexingConfig(
             registry=RegistryConfig(
                 path=indexing_db_path.relative_to(tmp_path),
@@ -78,7 +86,7 @@ def test_sparse_sync_then_retrieve(
     gen_id = "gen-test-001"
     chroma_ids = [f"{gen_id}:cc-001", f"{gen_id}:cc-002", f"{gen_id}:cc-003"]
     distances = [0.1, 0.2, 0.3]
-    fake_collection = FakeCollection(chroma_ids, distances)
+    FakeCollection(chroma_ids, distances)  # instantiated to exercise __init__
 
     service = RetrievalService(tmp_path, config, embedding_provider=fake_provider)
 
@@ -86,7 +94,9 @@ def test_sparse_sync_then_retrieve(
     result = service.sync()
     assert result["documents_added"] >= 0  # May be 0 if already synced
 
-    with patch("nrg_nexus.retrieval.service.RetrievalService._get_dense_retriever") as mock_dr:
+    with patch(
+        "nrg_nexus.retrieval.service.RetrievalService._get_dense_retriever"
+    ) as mock_dr:
         mock_dr.return_value = MagicMock(
             query=MagicMock(return_value=[
                 ("cc-001", 0.1), ("cc-002", 0.2), ("cc-003", 0.3)
@@ -132,11 +142,13 @@ def test_report_file_created(
     service = RetrievalService(tmp_path, config, embedding_provider=fake_provider)
     service.sync()
 
-    with patch("nrg_nexus.retrieval.service.RetrievalService._get_dense_retriever") as mock_dr:
+    with patch(
+        "nrg_nexus.retrieval.service.RetrievalService._get_dense_retriever"
+    ) as mock_dr:
         mock_dr.return_value = MagicMock(
             query=MagicMock(return_value=[("cc-001", 0.1)])
         )
-        response = service.retrieve(RetrievalRequest(query="energy"))
+        service.retrieve(RetrievalRequest(query="energy"))
 
     # Report file should exist
     reports = list(report_dir.glob("*.json"))
@@ -167,11 +179,10 @@ def test_validate_sparse_synced_after_sync(
 def test_unknown_filter_raises_error(
     tmp_path, indexing_db_path, ingestion_db_path, fake_provider
 ):
-    service = make_service(tmp_path, indexing_db_path, ingestion_db_path, fake_provider)
+    make_service(tmp_path, indexing_db_path, ingestion_db_path, fake_provider)
 
-    # Filters are validated by FilterValidator, not by Pydantic directly on unknown keys
-    # The model RetrievalFilters only has specific fields, so setting unknown fields isn't possible
-    # but we can test that the FilterValidator rejects the dict
+    # Filters are validated by FilterValidator, not by Pydantic directly.
+    # RetrievalFilters only has specific fields, so we test FilterValidator directly.
     from nrg_nexus.retrieval.filters import FilterValidator
     v = FilterValidator()
     with pytest.raises(RetrievalError) as exc_info:
@@ -186,9 +197,15 @@ def test_retrieve_sparse_only_mode(
     service = make_service(tmp_path, indexing_db_path, ingestion_db_path, fake_provider)
     service.sync()
 
-    with patch("nrg_nexus.retrieval.service.RetrievalService._get_dense_retriever") as mock_dr:
-        mock_dr.return_value = MagicMock(query=MagicMock(return_value=[("cc-001", 0.1)]))
-        request = RetrievalRequest(query="energy", dense_weight=1.0, sparse_weight=0.0)
+    with patch(
+        "nrg_nexus.retrieval.service.RetrievalService._get_dense_retriever"
+    ) as mock_dr:
+        mock_dr.return_value = MagicMock(
+            query=MagicMock(return_value=[("cc-001", 0.1)])
+        )
+        request = RetrievalRequest(
+            query="energy", dense_weight=1.0, sparse_weight=0.0
+        )
         response = service.retrieve(request)
     assert response.diagnostics.sparse_hits == 0
 
@@ -200,8 +217,12 @@ def test_retrieve_dense_only_mode(
     service = make_service(tmp_path, indexing_db_path, ingestion_db_path, fake_provider)
     service.sync()
 
-    with patch("nrg_nexus.retrieval.service.RetrievalService._get_dense_retriever") as mock_dr:
+    with patch(
+        "nrg_nexus.retrieval.service.RetrievalService._get_dense_retriever"
+    ) as mock_dr:
         mock_dr.return_value = MagicMock(query=MagicMock(return_value=[]))
-        request = RetrievalRequest(query="energy market", dense_weight=0.0, sparse_weight=1.0)
+        request = RetrievalRequest(
+            query="energy market", dense_weight=0.0, sparse_weight=1.0
+        )
         response = service.retrieve(request)
     assert response.diagnostics.dense_hits == 0

@@ -8,13 +8,14 @@ import nrg_nexus.retrieval.sparse.synchronization as sparse_sync
 
 
 def _extract_sql_strings(source: str) -> list[str]:
-    """Extract string literals that look like SQL (contain SELECT/INSERT/UPDATE/DELETE)."""
+    """Extract string literals that look like SQL."""
     tree = ast.parse(source)
     sql_strings = []
+    sql_keywords = ("SELECT", "INSERT", "UPDATE", "DELETE", "FROM", "WHERE")
     for node in ast.walk(tree):
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             upper = node.value.upper()
-            if any(kw in upper for kw in ("SELECT", "INSERT", "UPDATE", "DELETE", "FROM", "WHERE")):
+            if any(kw in upper for kw in sql_keywords):
                 sql_strings.append(node.value)
     return sql_strings
 

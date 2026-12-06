@@ -114,7 +114,10 @@ class RetrievalService:
         try:
             from nrg_nexus.indexing.registry_adapter import IngestionRegistryAdapter
             adapter = IngestionRegistryAdapter(
-                self._ingestion_reader._adapter._uri.replace("?mode=ro", "").replace("file://", "").lstrip("/")  # type: ignore[attr-defined]
+                self._ingestion_reader._adapter._uri  # type: ignore[attr-defined]
+                .replace("?mode=ro", "")
+                .replace("file://", "")
+                .lstrip("/")
             )
             discrepancies = adapter.reconcile()
             reconciliation_ok = len(discrepancies) == 0
@@ -176,7 +179,8 @@ class RetrievalService:
             if provider_fp != expected_fp:
                 raise RetrievalError(
                     ErrorCode.INDEX_UNAVAILABLE,
-                    f"Provider fingerprint {provider_fp!r} != index fingerprint {expected_fp!r}",
+                    f"Provider fingerprint {provider_fp!r} !="
+                    f" index fingerprint {expected_fp!r}",
                 )
         except RetrievalError:
             raise
@@ -226,7 +230,10 @@ class RetrievalService:
             query_terms = self._tokenizer.tokenize(normalized)
             if len(query_terms) > MAX_QUERY_TERMS:
                 query_terms = query_terms[:MAX_QUERY_TERMS]
-                warnings.append(f"{ErrorCode.QUERY_TOO_LARGE}: query terms truncated to {MAX_QUERY_TERMS}")
+                warnings.append(
+                    f"{ErrorCode.QUERY_TOO_LARGE}: query terms truncated"
+                    f" to {MAX_QUERY_TERMS}"
+                )
             try:
                 n_fetch = min(request.top_k * 3, 150)
                 raw_sparse = self._sparse_store.query(query_terms, n_fetch)

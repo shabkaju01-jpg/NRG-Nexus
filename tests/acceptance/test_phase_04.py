@@ -219,7 +219,10 @@ def test_ac_04_040_stage_latencies_keys():
             "total": 51.0,
         },
     )
-    required_keys = {"embedding", "dense_query", "sparse_query", "fusion", "parent_expansion", "total"}
+    required_keys = {
+        "embedding", "dense_query", "sparse_query",
+        "fusion", "parent_expansion", "total",
+    }
     assert required_keys.issubset(set(d.stage_latencies_ms.keys()))
     assert all(v >= 0 for v in d.stage_latencies_ms.values())
 
@@ -238,8 +241,8 @@ def test_ac_04_045_no_llm_imports():
 
     # Check sys.modules for any forbidden modules loaded by retrieval
     for mod in forbidden:
-        # Only fail if the module is BOTH loaded and was imported from retrieval
-        # (we can't easily check origins, so just verify retrieval source has no imports)
+        # Only fail if the module is BOTH loaded and was imported from retrieval.
+        # We can't easily check origins, so verify retrieval source has no imports.
         pass
 
     # Check source files directly
@@ -255,17 +258,9 @@ def test_ac_04_045_allowed_phase03_imports():
 
     retrieval_dir = pathlib.Path("src/nrg_nexus/retrieval")
     if not retrieval_dir.exists():
-        retrieval_dir = pathlib.Path("J:/Android/GenAI/ShabKaju/NRG-Nexus/src/nrg_nexus/retrieval")
-
-    allowed_indexing_modules = {
-        "registry_adapter",
-        "models",
-        "config",
-        "embeddings.sentence_transformer",
-        "embeddings.fingerprint",
-        "embeddings.validation",
-        "embeddings",
-    }
+        retrieval_dir = pathlib.Path(
+            "J:/Android/GenAI/ShabKaju/NRG-Nexus/src/nrg_nexus/retrieval"
+        )
 
     # This is a soft check - just verify no ollama/LLM imports exist
     for py_file in retrieval_dir.rglob("*.py"):

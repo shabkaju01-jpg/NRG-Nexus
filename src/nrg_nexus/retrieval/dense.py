@@ -54,7 +54,8 @@ class DenseRetriever:
         if stored_fp and stored_fp != self._expected_fingerprint:
             raise RetrievalError(
                 ErrorCode.FINGERPRINT_MISMATCH,
-                f"Collection fingerprint {stored_fp!r} != expected {self._expected_fingerprint!r}",
+                f"Collection fingerprint {stored_fp!r} !="
+                f" expected {self._expected_fingerprint!r}",
             )
         return collection
 
@@ -90,7 +91,9 @@ class DenseRetriever:
         candidates: list[tuple[str, float]] = []
         for vector_id, dist in zip(ids, distances):
             # vector_id format: "{generation_id}:{child_chunk_id}"
-            child_chunk_id = vector_id.split(":", 1)[1] if ":" in vector_id else vector_id
+            child_chunk_id = (
+                vector_id.split(":", 1)[1] if ":" in vector_id else vector_id
+            )
             candidates.append((child_chunk_id, float(dist)))
 
         # Sort by ascending distance (should already be sorted by ChromaDB)

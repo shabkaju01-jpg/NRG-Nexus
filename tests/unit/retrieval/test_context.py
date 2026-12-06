@@ -71,7 +71,9 @@ def test_single_child_parent_text_matches():
 def test_two_children_same_parent_retrieved_once():
     registry = FakeRegistry(
         child_parent_map={"cc-001": "pc-001", "cc-002": "pc-001"},
-        parent_payloads={"pc-001": _make_parent_payload("pc-001", "shared parent text")},
+        parent_payloads={
+            "pc-001": _make_parent_payload("pc-001", "shared parent text")
+        },
     )
     tokenizer = FakeTokenizer()
     expander = ParentContextExpander(registry, tokenizer, budget=100)

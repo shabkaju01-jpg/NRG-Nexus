@@ -17,7 +17,7 @@ from nrg_nexus.retrieval.sparse.bm25 import BM25Scorer
 # IDF("market") = ln((3-1+0.5)/(1+0.5)+1) = ln(2.5/1.5+1) = ln(1.667+1) = ln(2.667)
 #
 # TF(term, doc, freq) = freq*(k1+1) / (freq + k1*(1 - b + b*(doc_len/avgdl)))
-# For doc_len=2, avgdl=2.0: denominator factor = 1 - 0.75 + 0.75*(2/2) = 0.25 + 0.75 = 1.0
+# For doc_len=2, avgdl=2.0: denominator = 1 - 0.75 + 0.75*(2/2) = 0.25 + 0.75 = 1.0
 # So TF = freq*2.5 / (freq + 1.5*1.0) = freq*2.5 / (freq + 1.5)
 #
 # TF("energy", doc0, freq=1) = 1*2.5 / (1+1.5) = 2.5/2.5 = 1.0

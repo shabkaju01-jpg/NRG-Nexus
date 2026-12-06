@@ -96,7 +96,7 @@ def test_fingerprint_mismatch_raises():
 
 
 def test_where_passed_to_query():
-    collection = _make_collection_spy() if False else _make_collection_mock()
+    collection = _make_collection_mock()
     retriever = _make_retriever(collection)
     where = {"source_type": {"$eq": "reference"}}
     retriever.query((0.0,) * 384, 2, where)
