@@ -63,9 +63,16 @@ section_title, text.
 Registry access: `DocumentRegistry` (data/databases/documents.sqlite3) via
 list_documents(), get_current_version(), list_versions(), reconcile(). The
 adapter opens the registry read-only (or a compatible read path) and must
-not write. Artifacts live at
-data/processed/documents/<document_id>/<version_prefix>.json — the
-artifact path is resolved from the registry record, never from discovery.
+not write. `document_versions.artifact_path` stores an ABSOLUTE
+machine-local path (verified against the live registry). The ArtifactReader
+therefore does NOT trust that string: it constructs the canonical artifact
+path `processed_root/<document_id>/<version_id>.json` from registry identity
+fields and repository-relative configuration, and accepts a stored path only
+when its fully resolved, symlink/junction-expanded form canonically equals
+that location. Any other stored path (different root, traversal component,
+symlink or junction escape) is rejected with ARTIFACT_OUTSIDE_ROOT. This
+preserves Phase 02 compatibility for the 14 existing records while blocking
+injected or escaped paths.
 
 Indexing introduces its own 8-hex indexing_config_fingerprint (chunking +
 embedding + collection config), separate from the upstream

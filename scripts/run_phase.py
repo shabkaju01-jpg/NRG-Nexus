@@ -1,5 +1,5 @@
 """Kiro-owned controller. No shell interpolation or automatic merge."""
-import argparse,json,subprocess,sys
+import argparse,json,shutil,subprocess,sys
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]
 def read(p): return json.loads((R/p).read_text(encoding='utf-8'))
@@ -28,7 +28,10 @@ def main():
  elif x.action=='invoke':
   if not (R/f'{state}/kiro-to-codex.json').exists(): raise SystemExit('Missing handoff')
   prompt=(R/'prompts/codex/master.md').read_text()+f'\nRead {state}/kiro-to-codex.json. Write {state}/codex-to-kiro.json. Use selected skills. Refined specs must exist; stop if draft. Do not commit.'
-  run(['codex','exec','--sandbox','workspace-write',prompt])
+  add=R/f'{state}/codex-addendum.md'
+  if add.is_file(): prompt+='\n\nKiro addendum:\n'+add.read_text(encoding='utf-8')
+  codex_bin=shutil.which('codex.cmd') or shutil.which('codex') or 'codex.cmd'
+  run([codex_bin,'exec','--sandbox','workspace-write',prompt])
  elif x.action=='verify': verify(p)
  elif x.action=='deliver':
   verify(p)

@@ -21,11 +21,15 @@ handoff with evidence.
   Refs: FR-03-001, FR-03-002, security. Deps: 03.01. Skills:
   python-engineering, security-engineering. Read-only
   IngestionRegistryAdapter (list_documents, get_current_version,
-  list_versions, reconcile passthrough, no writes); ArtifactReader resolves
-  registry-authorized artifact paths with containment validation (reject
-  traversal, absolute paths, symlink/junction escape), validates
-  NormalizedDocument v1.0 and identity/hash consistency against the
-  registry. Acceptance: AC-03-001, AC-03-002, AC-03-027 (path part).
+  list_versions, reconcile passthrough, no writes); ArtifactReader derives
+  the canonical artifact path from registry identity
+  (processed_root/<document_id>/<version_id>.json) and accepts a stored
+  registry path (absolute or relative) only when it canonically resolves to
+  that exact location; rejects traversal, foreign absolute paths,
+  symlink/junction escape. Validates NormalizedDocument v1.0 and
+  identity/hash consistency against the registry. Acceptance: AC-03-001,
+  AC-03-002, AC-03-027 (path part), all 14 existing registry records
+  readable.
   Tests: unit/indexing/test_registry_adapter.py, test_artifact_reader.py;
   security/indexing/test_path_security.py.
 

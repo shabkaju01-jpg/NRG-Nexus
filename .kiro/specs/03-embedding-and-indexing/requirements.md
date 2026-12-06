@@ -169,8 +169,13 @@ section. EARS phrasing: "When/While <trigger>, the system shall <response>."
 
 ## Security requirements
 
-- Artifact paths validated for containment under the processed root;
-  traversal, absolute-path injection, symlink and junction escapes rejected.
+- Artifact paths validated for containment under the processed root. The
+  reader derives the canonical location
+  `processed_root/<document_id>/<version_id>.json` from registry identity
+  fields and accepts a registry-stored path (relative or absolute) only when
+  it canonically resolves to that exact location; traversal,
+  absolute-path injection to other locations, symlink and junction escapes
+  are rejected.
 - Model identifiers allowlisted; revision pinned; trust_remote_code disabled;
   safe weight format (safetensors) preferred; no pickle-based cache
   serialization.
