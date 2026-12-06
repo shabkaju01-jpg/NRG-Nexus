@@ -1,5 +1,6 @@
 """Read-only ChromaDB dense retrieval adapter."""
 from pathlib import Path
+from typing import Any
 
 try:
     import chromadb
@@ -27,7 +28,7 @@ class DenseRetriever:
         self._expected_fingerprint = expected_fingerprint
         self._collection = self._open_collection()
 
-    def _open_collection(self):  # type: ignore[no-untyped-def]
+    def _open_collection(self) -> Any:
         if not _CHROMADB_AVAILABLE or chromadb is None:
             raise RetrievalError(
                 ErrorCode.INDEX_UNAVAILABLE,
@@ -40,7 +41,7 @@ class DenseRetriever:
             )
             collection = client.get_collection(
                 name=self._collection_name,
-                embedding_function=None,  # type: ignore[arg-type]
+                embedding_function=None,
             )
         except Exception as exc:
             raise RetrievalError(
@@ -63,7 +64,7 @@ class DenseRetriever:
         self,
         query_embedding: tuple[float, ...],
         n_results: int,
-        where: dict | None = None,
+        where: dict[str, Any] | None = None,
     ) -> list[tuple[str, float]]:
         """Return (child_chunk_id, cosine_distance) ordered by ascending distance."""
         if len(query_embedding) != 384:
@@ -72,7 +73,7 @@ class DenseRetriever:
                 f"Query embedding has {len(query_embedding)} dims, expected 384",
             )
         try:
-            kwargs: dict = {
+            kwargs: dict[str, Any] = {
                 "query_embeddings": [list(query_embedding)],
                 "n_results": n_results,
                 "include": ["metadatas", "documents", "distances"],

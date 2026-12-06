@@ -135,7 +135,7 @@ class SparseStore:
         query_terms: list[str],
         top_k: int,
         extra_clause: str = "",
-        extra_params: list | None = None,
+        extra_params: list[str] | None = None,
     ) -> list[tuple[str, float]]:
         """Return (child_chunk_id, bm25_score) ordered by descending score."""
         from ..exceptions import ErrorCode

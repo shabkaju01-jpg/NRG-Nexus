@@ -2,6 +2,7 @@
 import json
 import math
 from pathlib import Path
+from typing import Any
 
 from .models import RetrievalRequest
 from .service import RetrievalService
@@ -66,12 +67,12 @@ class BenchmarkRunner:
         queries_fixture: Path,
         output: Path,
         top_k: int = 10,
-    ) -> dict:
+    ) -> dict[str, Any]:
         queries = json.loads(queries_fixture.read_text(encoding="utf-8"))
-        report: dict = {}
+        report: dict[str, Any] = {}
 
         for variant_name, variant_params in VARIANTS.items():
-            metrics_per_k: dict[str, dict] = {str(k): {} for k in KS}
+            metrics_per_k: dict[str, dict[str, float]] = {str(k): {} for k in KS}
             relevant_all: list[list[str]] = []
             retrieved_all: list[list[str]] = []
 
@@ -84,9 +85,9 @@ class BenchmarkRunner:
                     top_k=top_k,
                     dense_weight=variant_params.get("dense_weight", 1.0),
                     sparse_weight=variant_params.get("sparse_weight", 1.0),
-                    parent_budget_tokens=variant_params.get(
+                    parent_budget_tokens=int(variant_params.get(
                         "parent_budget_tokens", 2000
-                    ),
+                    )),
                 )
                 try:
                     response = self._service.retrieve(request)

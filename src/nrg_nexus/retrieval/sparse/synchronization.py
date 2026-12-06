@@ -3,6 +3,7 @@ import sqlite3
 import uuid
 from collections import Counter
 from datetime import UTC, datetime
+from typing import Any
 
 from nrg_nexus.indexing.models import ChildChunk
 
@@ -27,7 +28,7 @@ class SparseSyncService:
         self._ingestion = ingestion_registry
         self._tokenizer = tokenizer
 
-    def sync(self) -> dict:
+    def sync(self) -> dict[str, Any]:
         run_id = str(uuid.uuid4())
         started_at = datetime.now(UTC).isoformat()
 

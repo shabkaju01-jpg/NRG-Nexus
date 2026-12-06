@@ -3,7 +3,7 @@ import time
 import uuid
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Protocol
+from typing import Any, Protocol
 
 from nrg_nexus.indexing.models import ChildChunk
 
@@ -31,7 +31,8 @@ from .sparse.tokenizer import MAX_QUERY_TERMS, BM25Tokenizer
 
 
 class EmbeddingProvider(Protocol):
-    fingerprint: str
+    @property
+    def fingerprint(self) -> str: ...
 
     def embed(self, inputs: Sequence[str]) -> list[tuple[float, ...]]: ...
 
@@ -84,14 +85,15 @@ class RetrievalService:
         from nrg_nexus.indexing.embeddings.sentence_transformer import (
             SentenceTransformerProvider,
         )
-        self._embedding_provider = SentenceTransformerProvider(self._ic.embedding)
-        return self._embedding_provider
+        provider: EmbeddingProvider = SentenceTransformerProvider(self._ic.embedding)
+        self._embedding_provider = provider
+        return provider
 
     def _get_dense_retriever(self, collection_name: str, expected_fp: str):  # type: ignore[no-untyped-def]
         from .dense import DenseRetriever
         return DenseRetriever(self._chroma_path, collection_name, expected_fp)
 
-    def sync(self) -> dict:
+    def sync(self) -> dict[str, Any]:
         sync_service = SparseSyncService(
             self._sparse_store,
             self._indexing_reader,
@@ -149,7 +151,7 @@ class RetrievalService:
         normalized = self._query_normalizer.normalize(stripped)
 
         # 4. Validate filters (from request.filters)
-        filters_dict: dict = {}
+        filters_dict: dict[str, Any] = {}
         if request.filters.source_type is not None:
             filters_dict["source_type"] = request.filters.source_type
         if request.filters.is_synthetic is not None:

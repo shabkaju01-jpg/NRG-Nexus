@@ -5,6 +5,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 
 def _make_service(args: argparse.Namespace):  # type: ignore[no-untyped-def]
@@ -12,7 +13,7 @@ def _make_service(args: argparse.Namespace):  # type: ignore[no-untyped-def]
     from nrg_nexus.retrieval.service import RetrievalService
 
     root = Path.cwd()
-    config_kwargs: dict = {}
+    config_kwargs: dict[str, Any] = {}
     if hasattr(args, "top_k") and args.top_k is not None:
         config_kwargs["top_k"] = args.top_k
 
@@ -26,7 +27,7 @@ def cmd_search(args: argparse.Namespace) -> int:
 
     service, config = _make_service(args)
 
-    filters_dict: dict = {}
+    filters_dict: dict[str, Any] = {}
     if hasattr(args, "filters") and args.filters:
         try:
             filters_dict = json.loads(args.filters)

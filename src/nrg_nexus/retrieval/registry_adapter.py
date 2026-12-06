@@ -3,6 +3,7 @@ import sqlite3
 from collections.abc import Iterable
 from contextlib import closing
 from pathlib import Path
+from typing import Any
 
 from nrg_nexus.indexing.registry_adapter import IngestionRegistryAdapter
 
@@ -15,7 +16,7 @@ class IndexingRegistryReader:
     def __init__(self, db_path: Path) -> None:
         self._uri = db_path.resolve().as_uri() + "?mode=ro"
 
-    def _read(self, sql: str, args: tuple = ()) -> list[dict]:
+    def _read(self, sql: str, args: tuple[str, ...] = ()) -> list[dict[str, Any]]:
         try:
             with closing(sqlite3.connect(self._uri, uri=True)) as conn:
                 conn.row_factory = sqlite3.Row
@@ -23,7 +24,7 @@ class IndexingRegistryReader:
         except sqlite3.Error as exc:
             raise RetrievalError(ErrorCode.INDEX_UNAVAILABLE, str(exc)) from exc
 
-    def get_active_generation(self) -> dict | None:
+    def get_active_generation(self) -> dict[str, Any] | None:
         rows = self._read(
             "SELECT value FROM indexing_meta WHERE key = 'active_generation_id'"
         )
@@ -95,7 +96,7 @@ class IndexingRegistryReader:
         )
         return {r["child_chunk_id"]: r["parent_chunk_id"] for r in rows}
 
-    def get_active_chunks_for_sync(self, generation_id: str) -> list[dict]:
+    def get_active_chunks_for_sync(self, generation_id: str) -> list[dict[str, Any]]:
         """Return rows with child_chunk_id, payload, document_id, version_id for active chunks."""  # noqa: E501
         return self._read(
             "SELECT ie.child_chunk_id, cc.payload, ie.document_id, ie.version_id"
@@ -112,7 +113,7 @@ class IngestionRegistryReader:
     def __init__(self, db_path: Path) -> None:
         self._adapter = IngestionRegistryAdapter(db_path)
 
-    def get_current_version(self, document_id: str) -> dict | None:
+    def get_current_version(self, document_id: str) -> dict[str, Any] | None:
         return self._adapter.get_current_version(document_id)
 
 
