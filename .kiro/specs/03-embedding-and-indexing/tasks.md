@@ -152,7 +152,7 @@ handoff with evidence.
   README, PRD, SRS, ARCHITECTURE, TRACEABILITY (Phase 03 requirement
   level), PHASE_STATUS, Phase 04 output contract section; handoff report.
 
-- [ ] 03.15 Kiro: local dataset verification and delivery
+- [x] 03.15 Kiro: local dataset verification and delivery
   Owner: Kiro. Run actual-model indexing on the eligible Dataset v2.0
   artifacts (expect 14 eligible, counts from registry), repeat run for
   idempotency (0 new embeddings, 0 duplicates), measure performance, run
@@ -162,5 +162,4 @@ handoff with evidence.
 
 ## Completion state
 
-No task completed yet. Codex marks 03.01â€“03.12 complete with evidence in
-codex-to-kiro.json; 03.13 is Codex's review; 03.14â€“03.15 are Kiro-owned.
+All tasks complete. 03.01-03.13 by Codex (evidence in .state/03/codex-to-kiro.json); 03.14-03.15 by Kiro: ADRs, usage guide, docs, traceability, dataset verification (14 indexed / 14 unchanged repeat), quality gates green, PR #7 against develop, CI passed (actions run 47598564474, commit ec8fc8c). Merge pending owner approval.
