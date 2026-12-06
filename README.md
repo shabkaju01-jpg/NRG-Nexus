@@ -13,3 +13,50 @@ DevFlow-AI originals unavailable. Hooks are custom definitions, not installed na
 Provision the model once: `python -m nrg_nexus.indexing.cli provision-model`,
 then `python -m nrg_nexus.indexing.cli build`. Full guide: docs/INDEXING.md.
 Generated indexes, caches and registries under data/ are gitignored.
+
+## Retrieval (Phase 04)
+Hybrid retrieval combining ChromaDB dense search and Okapi BM25 sparse search, fused with Reciprocal Rank Fusion (RRF). Full guide: docs/RETRIEVAL.md.
+
+**Sync sparse index (required before first search):**
+```powershell
+python -m nrg_nexus.retrieval.cli sync
+```
+
+**Validate health:**
+```powershell
+python -m nrg_nexus.retrieval.cli validate
+```
+
+**Run retrieval benchmarks (B04-01..B04-04):**
+```powershell
+python -m nrg_nexus.retrieval.cli benchmark
+```
+
+**Search (requires model fingerprint matching the active Phase 03 index):**
+```powershell
+python -m nrg_nexus.retrieval.cli search "What is the installed capacity of Cedar Solar?"
+```
+
+Three retrieval modes are available via the Python API:
+- **Dense only** (`dense_weight=1.0, sparse_weight=0.0`): ChromaDB cosine similarity.
+- **Sparse only** (`dense_weight=0.0, sparse_weight=1.0`): Okapi BM25 over SQLite inverted index.
+- **Hybrid** (`dense_weight=1.0, sparse_weight=1.0`): RRF fusion of dense and sparse (default).
+
+```python
+from nrg_nexus.retrieval.service import RetrievalService
+from nrg_nexus.retrieval.models import RetrievalRequest
+
+service = RetrievalService.from_config()
+response = service.retrieve(RetrievalRequest(
+    query="Cedar Solar installed capacity",
+    top_k=10,
+    dense_weight=1.0,
+    sparse_weight=1.0,
+))
+for item in response.evidence:
+    print(item.child_chunk_id, item.rrf_score, item.source_type)
+```
+
+Sparse index DB: `data/databases/sparse_index.sqlite3` (32 documents, 622 terms after Phase 03 sync).
+Evidence output carries full provenance: document_id, version_id, source_type, section_titles, page_numbers, content_sha256.
+Retrieval relevance does not imply answer correctness; grounded generation arrives in Phase 05.

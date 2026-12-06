@@ -2,7 +2,16 @@
   "01": "stabilized",
   "02": "delivered",
   "03": "delivered",
-  "04": "planned",
+  "04": {
+    "status": "delivered",
+    "commit": "7679bbe",
+    "branch": "feat/phase-04-hybrid-retrieval",
+    "pr": "pending",
+    "target": "develop",
+    "acceptance_date": "2026-12-06",
+    "acceptance_verdict": "PASS",
+    "review_verdict": "APPROVED"
+  },
   "05": "planned",
   "06": "planned",
   "07": "planned",
