@@ -7,7 +7,7 @@ name = "nrg-nexus"
 version = "0.1.0"
 description = "NRG Nexus — energy intelligence PoC"
 requires-python = ">=3.12"
-dependencies = ["pydantic>=2,<3", "PyMuPDF", "python-docx>=1.2"]
+dependencies = ["pydantic==2.10.3", "pydantic-core==2.27.1", "PyMuPDF", "python-docx>=1.2", "sentence-transformers==6.3.0", "chromadb==1.5.9"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -15,6 +15,10 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 asyncio_mode = "strict"
+markers = [
+  "local_dataset: requires the private local dataset (deselected in CI)",
+  "model: requires the actual local embedding model (deselected in ordinary CI)",
+]
 addopts = "--tb=short"
 
 [tool.coverage.run]

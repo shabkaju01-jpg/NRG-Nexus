@@ -13,8 +13,8 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: pip install -e .
       - run: python scripts/validate_starter.py
-      - run: python -m pytest tests -q -m "not local_dataset"
-      - run: python -m pytest tests --cov=nrg_nexus.ingestion --cov-fail-under=85 -q -m "not local_dataset"
+      - run: python -m pytest tests -q -m "not local_dataset and not model"
+      - run: python -m pytest tests --cov=nrg_nexus.ingestion --cov-fail-under=85 -q -m "not local_dataset and not model"
       - run: python -m ruff check src tests
       - run: python -m mypy src
       - run: python -m pip_audit --requirement requirements-dev.txt

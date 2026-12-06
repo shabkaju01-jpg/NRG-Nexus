@@ -14,3 +14,9 @@
 - FR-13: Test injection, SSRF, uploads and tool restrictions
 - FR-14: Document local deployment and reproducible CI
 Targets (not results): recall@5 ≥90%, faithfulness ≥90%, citation validity 100%, abstention ≥95%, coverage ≥85%, zero critical security findings. Establish CPU latency baseline. Each phase must refine acceptance tests before implementation.
+
+## FR-03 acceptance (Phase 03, delivered)
+CPU MiniLM 384-dim embeddings, 26 parent / 32 child chunks over 14 eligible
+dataset documents, version-aware ChromaDB index (cosine), persistent cache
+(32 entries), idempotent repeat runs, reconciliation clean. See
+.kiro/specs/03-embedding-and-indexing and docs/TRACEABILITY.md.
