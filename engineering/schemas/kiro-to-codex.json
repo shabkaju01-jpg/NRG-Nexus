@@ -25,6 +25,73 @@
       "items": {
         "type": "string"
       }
+    },
+    "branch": {
+      "type": "string"
+    },
+    "base_commit": {
+      "type": "string"
+    },
+    "spec_hashes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "requirement_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "task_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "acceptance_criteria": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "steering": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "allowed_scope": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "excluded_functionality": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "test_commands": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "expected_outputs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "model_configuration": {
+      "type": "object"
+    },
+    "remediation_budget": {
+      "type": "integer",
+      "minimum": 0
     }
   },
   "additionalProperties": false

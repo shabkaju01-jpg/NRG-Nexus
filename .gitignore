@@ -37,3 +37,10 @@ zip/
 *.egg-info/
 dist/
 build/
+
+# Python coverage artifact
+.coverage
+
+# Generated index state (Phase 03)
+data/indexes/
+data/reports/

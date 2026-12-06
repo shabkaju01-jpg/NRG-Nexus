@@ -8,3 +8,8 @@ Initialize Git and configure origin/main yourself. Open repository in Kiro and p
 See DATASET_README.md. Raw data, labels and metadata are ignored by Git until redistribution review; CI runs starter checks without dataset. Corporate claims unverified; fictional safety documents not operating guidance. 200 evaluation questions are not an independent benchmark.
 ## Limitations
 DevFlow-AI originals unavailable. Hooks are custom definitions, not installed native hooks. CLI permissions and actual remote delivery require local configuration. No automatic merge; subsequent dependent phases wait for integration into main. No runtime benchmark claimed.
+
+## Indexing (Phase 03)
+Provision the model once: `python -m nrg_nexus.indexing.cli provision-model`,
+then `python -m nrg_nexus.indexing.cli build`. Full guide: docs/INDEXING.md.
+Generated indexes, caches and registries under data/ are gitignored.
