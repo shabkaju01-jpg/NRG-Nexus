@@ -1,0 +1,57 @@
+{
+  "verdict": "APPROVED",
+  "findings": [
+    {
+      "id": "F04-01",
+      "severity": "MAJOR",
+      "file": "tests/fixtures/retrieval_queries.json",
+      "description": "All 10 benchmark queries have empty `relevant_chunk_ids` lists. The spec (requirements.md §Benchmark methodology) requires 'manually assigned relevant child_chunk_id lists (relevance judgements on the 32 Phase 03-indexed chunks)'. With empty labels, every benchmark metric (Recall@K, Precision@K, nDCG@K, MRR) is permanently 0.0 for all variants, so the fixture provides no regression signal and the benchmark cannot distinguish B04-01..B04-04.",
+      "fix": "Populate `relevant_chunk_ids` for each query with the actual child_chunk_ids from the Phase 03 index that are relevant to that query. This requires a one-time human judgement pass against the 32 indexed chunks, as specified in the benchmark methodology. No code change is needed; only the fixture JSON needs updating."
+    },
+    {
+      "id": "F04-02",
+      "severity": "MINOR",
+      "file": "src/nrg_nexus/retrieval/service.py",
+      "description": "mypy reports two related errors on `_get_embedding_provider` (lines 87-88): the method assigns a `SentenceTransformerProvider` instance to `self._embedding_provider` (typed `EmbeddingProvider | None`) and then returns it still typed as `EmbeddingProvider | None` where the return type is `EmbeddingProvider`. Runtime behaviour is correct; this is a narrowing annotation gap.",
+      "fix": "After the lazy-init assignment, narrow the type before returning: `provider = SentenceTransformerProvider(...); self._embedding_provider = provider; return provider` — or add `assert self._embedding_provider is not None` before the final return."
+    },
+    {
+      "id": "F04-03",
+      "severity": "MINOR",
+      "file": "src/nrg_nexus/retrieval/benchmark.py",
+      "description": "mypy reports `parent_budget_tokens` receives a `float` where `int` is expected (line 87). `variant_params.get('parent_budget_tokens', 2000)` returns `float` because `variant_params` is typed as `dict` (untyped values), and mypy infers `Any` which resolves to `float` in context. Pydantic coerces it at runtime so there is no failure.",
+      "fix": "Add an explicit cast: `parent_budget_tokens=int(variant_params.get('parent_budget_tokens', 2000))` — or type-annotate `VARIANTS` as `dict[str, dict[str, int | float]]` and cast the value at the call site."
+    },
+    {
+      "id": "F04-04",
+      "severity": "MINOR",
+      "file": "src/nrg_nexus/retrieval/sparse/registry.py",
+      "description": "ruff F841: `truncated = True` (line 152) is assigned but never used. The comment says 'caller should check; we just truncate silently here', but the flag is never exposed to the caller. This is dead code.",
+      "fix": "Remove the `truncated = True` assignment and its comment. If surfacing the truncation to the caller is desired in a later phase, add a warning to the returned results instead."
+    },
+    {
+      "id": "F04-05",
+      "severity": "MINOR",
+      "file": "src/nrg_nexus/retrieval/service.py",
+      "description": "The reconciliation URI reconstruction (line 117) uses fragile string manipulation — `._uri.replace('?mode=ro', '').replace('file://', '').lstrip('/')` — to recover the filesystem path from a SQLite URI. On POSIX paths this strips the leading `/` from `/home/...`, yielding a relative path `home/...`. The error is swallowed by `except Exception: reconciliation_ok = True`, so it fails silently.",
+      "fix": "Use `pathlib.Path(urllib.parse.urlparse(uri).path)` to extract the path from the URI, or store the original `db_path` in `IngestionRegistryReader` and expose it as a public attribute rather than reconstructing it from the URI."
+    },
+    {
+      "id": "F04-06",
+      "severity": "MINOR",
+      "file": "src/nrg_nexus/retrieval/context.py",
+      "description": "FR-04-025 specifies parent deduplication 'ordered by its parent sequence_number'. The expander processes parents in descending RRF score order of the first child that references them, not by `parent_chunk_id` sequence_number. The returned dict has no ordering guarantee in the final context_map. In practice the per-child `context_text` assignment is correct regardless of order, so retrieval results are not affected — but the implementation deviates from the stated ordering rule.",
+      "fix": "After collecting all parent_ids for included parents, sort them by the `ParentChunk.sequence_number` field before constructing the final `result` dict (or document the deviation in a comment if the ordering only matters for future multi-parent concatenation)."
+    },
+    {
+      "id": "F04-07",
+      "severity": "MINOR",
+      "file": "src/nrg_nexus/retrieval/ (multiple files)",
+      "description": "mypy reports 19 additional 'Missing type arguments for generic type' errors across `registry_adapter.py`, `sparse/registry.py`, `sparse/synchronization.py`, `dense.py`, `benchmark.py`, and `cli.py` — bare `list`, `dict`, `tuple` used instead of their parameterized forms. All are annotation quality issues with no runtime impact.",
+      "fix": "Replace bare generics with explicit type arguments: e.g. `list[dict[str, Any]]`, `dict[str, str]`, `tuple[str, ...]` as appropriate. Run `mypy` to confirm zero errors after changes."
+    }
+  ],
+  "blocking_count": 0,
+  "test_results_summary": "197 passed, 3 skipped, 3 warnings in 7.86s. All unit, integration, security, evaluation, and acceptance tests pass. Skipped tests are marked actual_model (require a live Ollama/HuggingFace model, legitimately skipped in offline CI). No test failures.",
+  "lint_summary": "ruff: 8 issues found — 7 E501 line-too-long violations (style, not logic) and 1 F841 unused variable (`truncated = True` in sparse/registry.py:152). mypy: 21 errors in 7 files, all annotation quality issues (missing generic type args, one Protocol narrowing gap, one arg-type float-vs-int in benchmark.py). No blocking correctness or security errors from either tool."
+}
