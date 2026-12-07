@@ -60,3 +60,63 @@ for item in response.evidence:
 Sparse index DB: `data/databases/sparse_index.sqlite3` (32 documents, 622 terms after Phase 03 sync).
 Evidence output carries full provenance: document_id, version_id, source_type, section_titles, page_numbers, content_sha256.
 Retrieval relevance does not imply answer correctness; grounded generation arrives in Phase 05.
+
+## Grounded Generation (Phase 05)
+
+Answers questions using the Phase 04 retrieval pipeline and a local Qwen3 4B model served by Ollama.
+Every answer carries application-state-sourced citations. The service abstains rather than hallucinating when evidence is absent.
+Full guide: docs/GENERATION.md.
+
+**Prerequisites:** Phase 03 index built, Phase 04 sparse index synced, Ollama running with `qwen3:4b` pulled.
+
+**Start Ollama (once per session):**
+```powershell
+ollama serve          # start the daemon if not running
+ollama pull qwen3:4b  # first time only
+```
+
+**Validate the retrieval layer is healthy (run before generating):**
+```powershell
+python -m nrg_nexus.retrieval.cli validate
+```
+Expected output: `{"generation_ok": true, "sparse_synced": true, "reconciliation_ok": true, "sparse_corpus_ok": true}`
+
+**Generate a cited answer (JSON output):**
+```powershell
+python -m nrg_nexus.generation.cli generate --query "What is the installed capacity of Cedar Solar?" --json
+```
+
+**Generate a cited answer (human-readable output):**
+```powershell
+python -m nrg_nexus.generation.cli generate --query "What does electricity availability mean?"
+```
+
+**Run the generation benchmark:**
+```powershell
+python -m nrg_nexus.generation.cli benchmark
+```
+Writes `data/reports/generation/benchmark_<timestamp>.json` using `data/datasets/golden_questions.json`.
+
+**Python API:**
+```python
+from nrg_nexus.generation.service import GenerationService
+from nrg_nexus.retrieval.service import RetrievalService
+from nrg_nexus.retrieval.models import RetrievalRequest
+
+retrieval = RetrievalService.from_config()
+response = retrieval.retrieve(RetrievalRequest(query="Cedar Solar capacity", top_k=10))
+
+gen = GenerationService.from_config()
+result = gen.generate(query="What is the installed capacity of Cedar Solar?",
+                      retrieval_response=response)
+print(result.answer)
+for c in result.citations:
+    print(c.child_chunk_id, c.relative_path)
+```
+
+**Notes:**
+- The generation CLI subcommands are `generate` and `benchmark`. The commands `health`, `validate`, and `ask` are not generation CLI subcommands; use `python -m nrg_nexus.retrieval.cli validate` for health checks.
+- Generation reports are written to `data/reports/generation/<run_id>.json`. Reports never contain raw document text.
+- The model abstains (returns `answer=None`) when evidence is empty or the model cannot support its answer from the provided context.
+- CLI `generate` runs the full retrieval pipeline before calling Ollama. On hardware where the pipeline startup and Qwen3 thinking mode together exceed the 180 s timeout, call the service directly (bypassing the CLI retrieval overhead) or increase `inference_timeout_s` in `GenerationConfig`.
+- Error codes ERR-GEN-001..ERR-GEN-016 are documented in docs/GENERATION.md.

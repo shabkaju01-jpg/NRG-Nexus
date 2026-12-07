@@ -141,3 +141,142 @@ isolation, no Phase 05 code.
 **Coverage:** 86.11% on nrg_nexus.retrieval (required ≥85%). 308 tests pass,
 5 skipped (3 actual_model, 2 pre-existing TD). 44/45 ACs pass; 1 partial
 (AC-04-034, parent ordering minor deviation). 7 non-blocking review findings.
+
+## FR-05 system requirements (Phase 05, delivered)
+
+**FR-05-001 — Ollama connectivity:** Connect only to `http://127.0.0.1:11434`
+(loopback constant `OLLAMA_BASE_URL`); raise ERR-GEN-001 if unreachable,
+ERR-GEN-002 on HTTP error, ERR-GEN-003 on non-JSON body, ERR-GEN-004 on timeout.
+
+**FR-05-002 — Loopback enforcement:** Reject any non-loopback `base_url` with
+`ValueError` before any network call. No external Ollama instance accepted.
+
+**FR-05-003 — Model identity:** Use `qwen3:4b` (Q4_K_M, 2.5 GB, Ollama ID
+`359d7dd4bcda`). Record model name in `GenerationDiagnostics.model`.
+
+**FR-05-004 — Inference parameters:** `num_ctx=4096`, `num_predict=512`,
+`temperature=0.0`, `think=False`, `top_k=10`, `repeat_penalty=1`.
+
+**FR-05-005 — Context budget — constants:** `NUM_CTX=4096`, `NUM_PREDICT=512`,
+`SAFETY_MARGIN=256` → `INPUT_BUDGET=3328` tokens available for prompt input.
+
+**FR-05-006 — Context budget — item selection:** Select evidence items by
+descending `rrf_score` up to `INPUT_BUDGET` tokens (SnapshotTokenizer);
+never split an item; record omitted count in diagnostics.
+
+**FR-05-007 — Budget exhausted:** When no single item fits in `INPUT_BUDGET`,
+raise `ERR-GEN-006`.
+
+**FR-05-008 — Budget invariant:** Total estimated input tokens for selected
+items ≤ `INPUT_BUDGET`.
+
+**FR-05-009 — Prompt format:** Number evidence blocks as `[1]`, `[2]`, …, `[N]`.
+Each block: `[i] child_chunk_id: <id>\n<context_text>`. Never include provenance
+fields (source_uri, document_id, content_sha256, rrf_score) in the evidence block.
+
+**FR-05-010 — Question prefix:** Append `Question: <query>` verbatim after the
+evidence blocks.
+
+**FR-05-011 — System prompt:** Include integer indices, required JSON keys
+(`answer`, `citations`), and instruction to return `{"answer": null, "citations": []}`
+when the question cannot be answered.
+
+**FR-05-012 — Citation index parsing:** Parse each citation as a 1-based integer
+index into the evidence list. Discard index 0, negative integers, out-of-range
+indices (record ERR-GEN-008 warning per discarded item), and non-integer values
+(record ERR-GEN-009 warning). Deduplicate: one `Citation` per unique index.
+
+**FR-05-013 — Citation fields from application state:** Every `Citation` field
+is copied from the corresponding `EvidenceItem` (application state). No field
+is sourced from model text. No `model_stated_source` or similar field.
+
+**FR-05-014 — Response parsing — happy path:** Parse model output as JSON;
+strip markdown code fences. Return `answer` (str) and `citations` (list of int).
+
+**FR-05-015 — Response parsing — null answer:** `{"answer": null, "citations": []}`
+→ `answer=None`, `citations=[]`.
+
+**FR-05-016 — Response parsing — empty string answer:** `{"answer": "", "citations": []}`
+→ `answer=None`, `abstention_reason=ABSTAIN_MODEL_ABSTAINED`.
+
+**FR-05-017 — Response parsing — missing keys:** Missing `answer` or `citations`
+key → raise `ERR-GEN-005`.
+
+**FR-05-018 — Out-of-range citation index:** Index beyond evidence list length →
+discard with ERR-GEN-008 warning; do not raise.
+
+**FR-05-019 — Answer length limit:** Answer string > 2048 characters → raise
+`ERR-GEN-010`.
+
+**FR-05-020 — Extractive support check:** At least one 50-character substring
+of the answer must appear in the concatenated `context_text` of cited evidence.
+Failure records `ERR-GEN-011` in diagnostics (non-blocking); answer is returned.
+
+**FR-05-021 — Abstention — no evidence:** Empty `RetrievalResponse.evidence` →
+`answer=None`, `abstention_reason=ABSTAIN_NO_EVIDENCE`. No Ollama call made.
+
+**FR-05-022 — Abstention — model null:** Model returns `{"answer": null, ...}` →
+`answer=None`, `abstention_reason=ABSTAIN_MODEL_ABSTAINED`.
+
+**FR-05-023 — Abstention — schema failure:** Layer 1 JSON parse fails →
+`answer=None`, `abstention_reason=ABSTAIN_SCHEMA_FAILURE`.
+
+**FR-05-024 — Abstention — no citations:** All parsed citation indices discarded
+→ `answer=None`, `abstention_reason=ABSTAIN_NO_CITATIONS`.
+
+**FR-05-025 — GenerationResponse:** Frozen Pydantic v2 model; fields: `query`,
+`answer` (str|None), `citations` (list[Citation]), `abstention_reason` (str|None),
+`diagnostics` (GenerationDiagnostics). Fully JSON-serializable without custom encoders.
+
+**FR-05-026 — GenerationDiagnostics:** Frozen Pydantic v2; fields: `run_id` (UUID4 str),
+`retrieval_run_id`, `query_original`, `model`, `num_ctx`, `num_predict`,
+`evidence_count_in`, `evidence_count_used`, `budget_omitted_count`,
+`input_tokens_estimated`, `output_tokens_reported`, `stage_latencies_ms` (6 keys),
+`grounding_failures`, `warnings`, `abstention_reason`. Never includes document content,
+raw model output, or credentials.
+
+**FR-05-027 — Citation schema:** Frozen Pydantic v2; fields: `child_chunk_id`,
+`parent_chunk_id`, `document_id`, `version_id`, `source_id`, `source_type`,
+`source_uri`, `relative_path`, `section_titles`, `page_numbers`, `content_sha256`,
+`is_synthetic`, `license`, `publication_date`. All sourced from `EvidenceItem`.
+
+**FR-05-028 — Stage latencies:** Record wall-clock ms for 6 stages in
+`GenerationDiagnostics.stage_latencies_ms`: budget, prompt, ollama, parse,
+grounding, citation.
+
+**FR-05-029 — Observability report:** Write `data/reports/generation/<run_id>.json`
+after each generation. Report contains only run_id, token counts, latency,
+error codes, citation IDs. No raw document text or model output.
+
+**FR-05-030 — Query validation:** Empty or whitespace-only query → raise ERR-GEN-007.
+
+**FR-05-031 — CLI — generate subcommand:** `python -m nrg_nexus.generation.cli generate
+--query "..."` runs retrieval then generation. `--json` flag emits JSON output.
+Exits non-zero with ERR-GEN-001 when Ollama is unreachable.
+
+**FR-05-032 — CLI — benchmark subcommand:** `python -m nrg_nexus.generation.cli benchmark`
+reads `data/datasets/golden_questions.json`, runs generate for each question,
+writes `data/reports/generation/benchmark_<timestamp>.json`.
+
+**FR-05-033 — Diagnostic observability:** `GenerationDiagnostics.query_original` records
+the query for observability; all other diagnostic fields are non-sensitive metadata.
+
+**FR-05-034 — Citation integrity:** `Citation.content_sha256` matches the ingestion
+registry's `SHA256` for the corresponding chunk. Verified in
+`test_prompt_injection_actual`.
+
+**FR-05-035 — Provider interface:** `OllamaProvider` protocol; `service.py` wires
+`OllamaProvider` via dependency injection. No direct HTTP calls in service.py.
+
+**FR-05-036 — No external network:** All Ollama calls use `OLLAMA_BASE_URL`
+(`http://127.0.0.1:11434`). No other network endpoints called by generation code.
+
+**Non-functional requirements (NFR-05-001..NFR-05-015):** Loopback-only network,
+CPU-only execution, SnapshotTokenizer (no tiktoken), frozen Pydantic v2 models,
+no provenance fields in prompt, no raw text in diagnostics, ruff 0 violations,
+mypy 0 errors, unit tests with no live Ollama (555 pass offline), no evidence text
+in reports, 85% coverage gate (achieved 92.16%).
+
+**Coverage:** 92.16% on `nrg_nexus.generation` (required ≥85%). 555 CI tests pass,
+5 skipped, 0 failed. 4 live Qwen3 integration tests pass (249 s). 52/55 ACs PASS,
+3 PARTIAL (CLI timeout, non-blocking). ruff: 0. mypy: 0. Review verdict: APPROVED.

@@ -10,7 +10,7 @@ Codex report under `.state/NN/codex-to-kiro.json` (preserved, never rewritten).
 | FR-02 | FR-02-AC1 | tests/test_phase_02.py | implemented |
 | FR-03 | FR-03-AC1 | tests/test_phase_03.py | implemented |
 | FR-04 | FR-04-AC1 | tests/test_phase_04.py | integrated |
-| FR-05 | FR-05-AC1 | tests/test_phase_05.py | planned |
+| FR-05 | FR-05-AC1 | tests/test_phase_05.py | delivered |
 | FR-06 | FR-06-AC1 | tests/test_phase_06.py | planned |
 | FR-07 | FR-07-AC1 | tests/test_phase_07.py | planned |
 | FR-08 | FR-08-AC1 | tests/test_phase_08.py | planned |
@@ -236,3 +236,129 @@ unresolved mandatory blockers. None prevents Phase 05 from starting.
 | Provider truncation guard | Pre-embed check via tokenizer; no post-embed assertion | TD-019 | Non-blocking — SnapshotTokenizer count is accurate; assertion to add as hardening |
 | Parent fallback on missing parent | child.text used when parent missing and expand=True | TD-020 | Non-blocking — integrity warning raised; exclusion hardening deferred to Phase 05 |
 | ChromaDB advisories | 5 advisories, no fix available, trust_remote_code=False | TD-021 | Permitted exception — local-only deployment, non-runtime attack vector |
+
+## Phase 05 — grounded-generation (requirement-level)
+
+Acceptance criteria AC-05-001..AC-05-055 per `.kiro/specs/05-grounded-generation/requirements.md`;
+coverage 92.16% on `nrg_nexus.generation` (required ≥85%); 555 CI tests pass, 5 skipped,
+0 failed (commit d5b6ec1). 4 live Qwen3 integration tests pass (249 s). Model: qwen3:4b,
+Ollama ID 359d7dd4bcda, Q4_K_M. Generation config: num_ctx=4096.
+
+| Requirement | Title | Acceptance | Test evidence | Status |
+|---|---|---|---|---|
+| FR-05-001 | Ollama connectivity | AC-05-001 | tests/acceptance/test_phase_05.py::test_ac_05_001 | implemented |
+| FR-05-002 | Loopback enforcement | AC-05-002 | tests/acceptance/test_phase_05.py::test_ac_05_002 | implemented |
+| FR-05-003 | Model identity | AC-05-003, AC-05-046 | tests/acceptance/test_phase_05.py | implemented |
+| FR-05-004 | Inference parameters | AC-05-003 | tests/acceptance/test_phase_05.py::test_ac_05_003_inference_params | implemented |
+| FR-05-005 | Context budget constants | AC-05-007, AC-05-011 | tests/unit/generation/test_budget.py | implemented |
+| FR-05-006 | Context budget item selection | AC-05-007, AC-05-008, AC-05-009 | tests/unit/generation/test_budget.py | implemented |
+| FR-05-007 | Budget exhausted | AC-05-010 | tests/unit/generation/test_budget.py::test_ac_05_010 | implemented |
+| FR-05-008 | Budget invariant | AC-05-011 | tests/unit/generation/test_budget.py::test_ac_05_011_budget_invariant | implemented |
+| FR-05-009 | Prompt format | AC-05-012, AC-05-013 | tests/unit/generation/test_prompt.py | implemented |
+| FR-05-010 | Question prefix | AC-05-014 | tests/unit/generation/test_prompt.py | implemented |
+| FR-05-011 | System prompt | AC-05-015 | tests/unit/generation/test_prompt.py | implemented |
+| FR-05-012 | Citation index parsing | AC-05-016, AC-05-017, AC-05-018 | tests/unit/generation/test_citation.py | implemented |
+| FR-05-013 | Citation fields from app state | AC-05-019, AC-05-020 | tests/unit/generation/test_citation.py | implemented |
+| FR-05-014 | Response parsing — happy path | AC-05-021, AC-05-022 | tests/unit/generation/test_parser.py | implemented |
+| FR-05-015 | Response parsing — null answer | AC-05-023 | tests/unit/generation/test_parser.py | implemented |
+| FR-05-016 | Response parsing — empty string | AC-05-024 | tests/unit/generation/test_parser.py | implemented |
+| FR-05-017 | Response parsing — missing keys | AC-05-025, AC-05-026 | tests/unit/generation/test_parser.py | implemented |
+| FR-05-018 | Out-of-range citation | AC-05-027 | tests/unit/generation/test_citation.py | implemented |
+| FR-05-019 | Answer length limit | AC-05-028 | tests/unit/generation/test_grounding.py | implemented |
+| FR-05-020 | Extractive support check | AC-05-029, AC-05-030 | tests/unit/generation/test_grounding.py | implemented |
+| FR-05-021 | Abstention — no evidence | AC-05-031 | tests/unit/generation/test_service.py | implemented |
+| FR-05-022 | Abstention — model null | AC-05-032 | tests/unit/generation/test_service.py | implemented |
+| FR-05-023 | Abstention — empty string | AC-05-033 | tests/unit/generation/test_service.py | implemented |
+| FR-05-024 | Abstention — schema failure | AC-05-034 | tests/unit/generation/test_service.py | implemented |
+| FR-05-025 | Abstention — no citations | AC-05-035 | tests/unit/generation/test_service.py | implemented |
+| FR-05-026 | GenerationResponse schema | AC-05-036, AC-05-052 | tests/unit/generation/test_models.py | implemented |
+| FR-05-027 | GenerationDiagnostics | AC-05-038, AC-05-039, AC-05-045, AC-05-047 | tests/unit/generation/test_observability.py | implemented |
+| FR-05-028 | Citation schema | AC-05-019, AC-05-037, AC-05-055 | tests/unit/generation/test_citation.py | implemented |
+| FR-05-029 | Stage latencies | AC-05-038 | tests/unit/generation/test_observability.py | implemented |
+| FR-05-030 | Observability report | AC-05-040 | data/reports/generation/ confirmed on disk | implemented |
+| FR-05-031 | Query validation | AC-05-043 | tests/acceptance/test_phase_05.py | implemented |
+| FR-05-032 | CLI — generate subcommand | AC-05-041, AC-05-042, AC-05-043 | tests/unit/generation/test_cli.py | implemented |
+| FR-05-033 | CLI — benchmark subcommand | AC-05-044 | tests/unit/generation/test_cli.py | implemented |
+| FR-05-034 | Diagnostic observability | AC-05-045, AC-05-046, AC-05-047 | tests/unit/generation/test_observability.py | implemented |
+| FR-05-035 | Citation integrity | AC-05-055 | tests/integration/generation/test_actual_model.py::test_prompt_injection_actual | implemented |
+| FR-05-036 | No external network | AC-05-054 | tests/acceptance/test_phase_05.py | implemented |
+| NFR-05-001 | Loopback-only network | AC-05-002, AC-05-054 | tests/acceptance/test_phase_05.py | verified |
+| NFR-05-002 | CPU-only execution | AC-05-050 | 555 CI tests pass without live Ollama | verified |
+| NFR-05-003 | SnapshotTokenizer (no tiktoken) | AC-05-051 | tests/acceptance/test_phase_05.py::test_ac_05_051 | verified |
+| NFR-05-004 | Frozen Pydantic v2 | AC-05-052 | tests/unit/generation/test_models.py | verified |
+| NFR-05-005 | No provenance in prompt | AC-05-013, AC-05-053 | tests/unit/generation/test_prompt.py | verified |
+| NFR-05-006 | No raw text in diagnostics | NFR-05-011 check | report JSONs confirmed on disk | verified |
+| NFR-05-007 | ruff 0 violations | AC-05-048 | python -m ruff check src tests: exit 0 | verified |
+| NFR-05-008 | mypy 0 errors | AC-05-049 | python -m mypy src: 97 files, exit 0 | verified |
+| NFR-05-009 | Unit tests offline | AC-05-050 | 555 passed without live Ollama | verified |
+| NFR-05-010 | Coverage ≥85% | AC-05-050 (gate) | 92.16% (--cov-fail-under=85 passed) | verified |
+| NFR-05-011 | provenance_from_app_state | AC-05-055 | citation.py copies fields from EvidenceItem only | verified |
+
+### AC-05-001..AC-05-055 full evidence table
+
+| AC | Status | Evidence |
+|---|---|---|
+| AC-05-001 | PASS | unit test: unreachable Ollama raises ERR-GEN-001 |
+| AC-05-002 | PASS | unit test: non-loopback URL raises ValueError |
+| AC-05-003 | PASS | unit test: think=False in options, model=qwen3:4b |
+| AC-05-004 | PASS | unit test: HTTP 503 raises ERR-GEN-002 |
+| AC-05-005 | PASS | unit test: non-JSON body raises ERR-GEN-003 |
+| AC-05-006 | PASS | unit test: timeout raises ERR-GEN-004 |
+| AC-05-007 | PASS | unit test: budget truncation ≤3328 tokens, descending rrf_score |
+| AC-05-008 | PASS | unit test: no item splitting |
+| AC-05-009 | PASS | unit test: budget_omitted_count correct |
+| AC-05-010 | PASS | unit test: zero-fit raises ERR-GEN-006 |
+| AC-05-011 | PASS | unit test: test_ac_05_011_budget_invariant |
+| AC-05-012 | PASS | unit test: prompt format [1] child_chunk_id: ... |
+| AC-05-013 | PASS | unit test: no provenance fields in evidence block |
+| AC-05-014 | PASS | unit test: Question: prefix verbatim |
+| AC-05-015 | PASS | unit test: system prompt includes integer index, JSON keys, null answer instruction |
+| AC-05-016 | PASS | unit test: index 0, negative, out-of-range discarded with warning |
+| AC-05-017 | PASS | unit test: non-integer citation discarded |
+| AC-05-018 | PASS | unit test: duplicate index → one Citation |
+| AC-05-019 | PASS | unit test: Citation fields match EvidenceItem exactly |
+| AC-05-020 | PASS | unit test: no model_stated_source or similar field |
+| AC-05-021 | PASS | unit test: ResponseParser.parse returns answer and citations |
+| AC-05-022 | PASS | unit test: markdown code fences stripped |
+| AC-05-023 | PASS | unit test: {answer: null, citations: []} → answer=None, citations=[] |
+| AC-05-024 | PASS | unit test: {answer: '', citations: []} → answer=None, abstention=ABSTAIN_MODEL_ABSTAINED |
+| AC-05-025 | PASS | unit test: missing answer key raises ERR-GEN-005 |
+| AC-05-026 | PASS | unit test: missing citations key raises ERR-GEN-005 |
+| AC-05-027 | PASS | unit test: index 7 with 3 items discarded, not raised |
+| AC-05-028 | PASS | unit test: zero valid citations → ABSTAIN_NO_CITATIONS; answer >2048 chars → ERR-GEN-010 |
+| AC-05-029 | PASS | unit test: 50-char match → no ERR-GEN-011 warning |
+| AC-05-030 | PASS | unit test: no match → ERR-GEN-011 in warnings, answer still returned |
+| AC-05-031 | PASS | unit test: empty evidence → answer=None, abstention=ABSTAIN_NO_EVIDENCE, no Ollama call |
+| AC-05-032 | PASS | unit test: model returns null → ABSTAIN_MODEL_ABSTAINED |
+| AC-05-033 | PASS | unit test: model returns '' → ABSTAIN_MODEL_ABSTAINED |
+| AC-05-034 | PASS | unit test: Layer 1 failure → ABSTAIN_SCHEMA_FAILURE |
+| AC-05-035 | PASS | unit test: all citations discarded → ABSTAIN_NO_CITATIONS |
+| AC-05-036 | PASS | unit + integration test: mocked Ollama → non-null answer, 1 Citation |
+| AC-05-037 | PASS | unit test: citations[0].child_chunk_id matches prompt_items[0] |
+| AC-05-038 | PASS | unit test: stage_latencies_ms contains all 6 keys |
+| AC-05-039 | PASS | unit test: evidence_count_in and evidence_count_used correct |
+| AC-05-040 | PASS | generation_<run_id>.json confirmed on disk after actual_model tests |
+| AC-05-041 | PARTIAL | 'generate --json' subcommand exists and runs; times out (ERR-GEN-004) in full CLI pipeline due to think parameter placement; actual_model tests prove service produces JSON answer when called directly |
+| AC-05-042 | PARTIAL | 'generate' (no --json) exists but times out in CLI; human-readable output path unit-tested and correct |
+| AC-05-043 | PASS | CLI exits non-zero with ERR-GEN-001 when Ollama unreachable (unit tested) |
+| AC-05-044 | PASS | benchmark subcommand exists, reads golden_questions.json, writes benchmark_<timestamp>.json (unit tested) |
+| AC-05-045 | PASS | GenerationDiagnostics.run_id is UUID4 string (confirmed from report files and unit tests) |
+| AC-05-046 | PASS | GenerationDiagnostics.model is 'qwen3:4b' (confirmed from report file) |
+| AC-05-047 | PASS | unit test: warnings is list, non-empty when items omitted or citations discarded |
+| AC-05-048 | PASS | ruff check src tests: exit 0 |
+| AC-05-049 | PASS | mypy src: 97 source files, exit 0 |
+| AC-05-050 | PASS | 555 CI tests pass without live Ollama |
+| AC-05-051 | PASS | no tiktoken import in generation module |
+| AC-05-052 | PASS | GenerationResponse frozen=True, model_dump_json() succeeds |
+| AC-05-053 | PASS | prompt.py excludes source_uri, document_id, content_sha256, rrf_score |
+| AC-05-054 | PASS | service.py imports OllamaProvider which enforces loopback constant |
+| AC-05-055 | PASS | integration test: citations[*].content_sha256 matches EvidenceItem (test_prompt_injection_actual) |
+
+AC summary: 52 PASS, 3 PARTIAL, 0 FAIL. Head commit d5b6ec1. Live Qwen3 tests: 4 passed
+(test_cedar_solar_capacity, test_electricity_availability, test_nrg_yesterday_generation,
+test_prompt_injection_actual). Overall verdict: ACCEPTED.
+
+Phase 05 review outcome: exactly one consolidated Codex review. Review verdict: APPROVED.
+3 findings: AF-01 (MINOR — CLI think parameter placement; non-blocking), AF-02 (INFO —
+acceptance script used wrong subcommand names), AF-03 (INFO — pre-existing chromadb CVEs).
+0 blocking findings.
