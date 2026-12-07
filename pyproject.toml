@@ -7,7 +7,7 @@ name = "nrg-nexus"
 version = "0.1.0"
 description = "NRG Nexus — energy intelligence PoC"
 requires-python = ">=3.12"
-dependencies = ["pydantic==2.10.3", "pydantic-core==2.27.1", "PyMuPDF", "python-docx>=1.2", "sentence-transformers==6.3.0", "chromadb==1.5.9"]
+dependencies = ["pydantic==2.10.3", "pydantic-core==2.27.1", "PyMuPDF", "python-docx>=1.2", "sentence-transformers==6.3.0", "chromadb==1.5.9", "filelock>=4.3.0", "setuptools>=84.1.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

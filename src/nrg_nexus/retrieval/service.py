@@ -126,7 +126,7 @@ class RetrievalService:
         except Exception:
             reconciliation_ok = False  # ST04-06: fail closed, not open
 
-        # Sparse corpus compatibility validation — count match vs dense registry
+        # Sparse corpus compatibility validation — set-identity check vs dense registry
         sparse_corpus_ok = False
         if generation_ok and gen is not None and sparse_synced:
             try:
@@ -134,19 +134,10 @@ class RetrievalService:
                 dense_active_ids = self._indexing_reader.get_active_child_chunk_ids(
                     generation_id
                 )
-                dense_count = len(dense_active_ids)
-                # Get sparse document count for this generation
-                try:
-                    with self._sparse_store.connect(write=False) as conn:
-                        row = conn.execute(
-                            "SELECT COUNT(*) AS cnt FROM sparse_documents"
-                            " WHERE generation_id = ?",
-                            (generation_id,),
-                        ).fetchone()
-                        sparse_count = int(row["cnt"]) if row else 0
-                    sparse_corpus_ok = sparse_count == dense_count
-                except RetrievalError:
-                    sparse_corpus_ok = False
+                sparse_ids = self._sparse_store.get_child_chunk_ids_for_generation(
+                    generation_id
+                )
+                sparse_corpus_ok = set(dense_active_ids) == sparse_ids
             except Exception:
                 sparse_corpus_ok = False
         elif not generation_ok:
