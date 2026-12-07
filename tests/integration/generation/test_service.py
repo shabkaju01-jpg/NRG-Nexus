@@ -14,7 +14,9 @@ from .conftest import (
     make_retrieval_response,
 )
 
-_VALID_RESPONSE = json.dumps({"answer": "Cedar Solar capacity is 150 MW.", "citations": [1]})
+_VALID_RESPONSE = json.dumps(
+    {"answer": "Cedar Solar capacity is 150 MW.", "citations": [1]}
+)
 
 
 def _make_service(ollama_response: dict, tmp_path: Path, evidence_items=None):
@@ -75,7 +77,9 @@ def test_schema_failure_abstains(tmp_path):
 
 def test_all_citations_invalid_abstains(tmp_path):
     """AC-05-035: all citation indices out of range → ABSTAIN_NO_CITATIONS."""
-    bad_cit_resp = {"response": json.dumps({"answer": "Some answer.", "citations": [999]})}
+    bad_cit_resp = {
+        "response": json.dumps({"answer": "Some answer.", "citations": [999]})
+    }
     svc, retrieval_resp = _make_service(bad_cit_resp, tmp_path)
     resp = svc.generate("test?", retrieval_resp)
     assert resp.answer is None
@@ -115,7 +119,9 @@ def test_stage_latencies_keys_present(tmp_path):
     svc, retrieval_resp = _make_service(good_resp, tmp_path)
     resp = svc.generate("test?", retrieval_resp)
     keys = resp.diagnostics.stage_latencies_ms
-    for required_key in ("budget", "prompt_build", "inference", "parse", "grounding", "total"):
+    for required_key in (
+        "budget", "prompt_build", "inference", "parse", "grounding", "total"
+    ):
         assert required_key in keys, f"Missing key: {required_key}"
 
 
@@ -163,7 +169,11 @@ def test_report_written_after_generate(tmp_path):
     report_dir = tmp_path / "reports"
     svc, retrieval_resp = _make_service(good_resp, tmp_path)
     svc._report_dir = report_dir
-    svc._observer = __import__("nrg_nexus.generation.observability", fromlist=["GenerationObserver"]).GenerationObserver(report_dir)
+    observer_mod = __import__(
+        "nrg_nexus.generation.observability",
+        fromlist=["GenerationObserver"],
+    )
+    svc._observer = observer_mod.GenerationObserver(report_dir)
     resp = svc.generate("test?", retrieval_resp)
 
     run_id = resp.diagnostics.run_id

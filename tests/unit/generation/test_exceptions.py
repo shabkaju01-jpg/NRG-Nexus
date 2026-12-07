@@ -25,7 +25,9 @@ def test_error_with_string_code():
 
 def test_error_context_dict():
     """GenerationError stores optional context dict."""
-    err = GenerationError(ErrorCode.OLLAMA_HTTP_ERROR, "503", context={"http_status": 503})
+    err = GenerationError(
+        ErrorCode.OLLAMA_HTTP_ERROR, "503", context={"http_status": 503}
+    )
     assert err.context["http_status"] == 503
 
 

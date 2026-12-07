@@ -51,13 +51,18 @@ def test_init_with_ollama_unavailable():
 
 
 def test_generate_includes_required_params():
-    """AC-05-003: generate() request includes model, num_ctx, num_predict, temperature, think, stream=False."""
+    """AC-05-003: generate() request includes model, num_ctx, num_predict,
+    temperature, think, stream=False."""
     with patch("urllib.request.urlopen") as mock_urlopen:
         mock_urlopen.return_value = _make_http_response(_valid_tags_response())
         provider = OllamaProvider()
 
         # Set up generate response
-        gen_resp = json.dumps({"response": '{"answer": "test", "citations": [1]}', "eval_count": 10}).encode()
+        gen_resp_body = {
+            "response": '{"answer": "test", "citations": [1]}',
+            "eval_count": 10,
+        }
+        gen_resp = json.dumps(gen_resp_body).encode()
         mock_urlopen.return_value = _make_http_response(gen_resp)
 
         # Capture the request body
@@ -87,7 +92,9 @@ def test_generate_http_503_raises_err_gen_002():
         mock_urlopen.return_value = _make_http_response(_valid_tags_response())
         provider = OllamaProvider()
 
-        exc = urllib.error.HTTPError(url=None, code=503, msg="Service Unavailable", hdrs=None, fp=None)  # type: ignore[arg-type]
+        exc = urllib.error.HTTPError(
+            url=None, code=503, msg="Service Unavailable", hdrs=None, fp=None
+        )  # type: ignore[arg-type]
         mock_urlopen.side_effect = exc
         with pytest.raises(GenerationError) as exc_info:
             provider.generate("test")

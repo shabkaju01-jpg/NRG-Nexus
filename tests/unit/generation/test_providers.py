@@ -47,7 +47,10 @@ def test_provider_health_check_ok():
 
 def test_provider_health_check_model_not_found():
     """health() returns model_found=False when model absent from tags."""
-    with patch("urllib.request.urlopen", return_value=_mock_response(_tags_body("other:model"))):
+    with patch(
+        "urllib.request.urlopen",
+        return_value=_mock_response(_tags_body("other:model")),
+    ):
         provider = OllamaProvider(skip_health_check=True)
         result = provider.health()
     assert result["reachable"] is True
@@ -74,7 +77,9 @@ def test_provider_model_info_ok():
 
 def test_provider_model_info_404():
     """model_info() raises ERR-GEN-002 on 404."""
-    exc = urllib.error.HTTPError(url=None, code=404, msg="Not Found", hdrs=None, fp=None)  # type: ignore
+    exc = urllib.error.HTTPError(
+        url=None, code=404, msg="Not Found", hdrs=None, fp=None
+    )  # type: ignore
     with patch("urllib.request.urlopen", side_effect=exc):
         provider = OllamaProvider(skip_health_check=True)
         with pytest.raises(GenerationError) as exc_info:
@@ -157,7 +162,9 @@ def test_provider_model_info_oserror():
 def test_provider_model_info_http_non_404():
     """model_info() raises ERR-GEN-002 on non-404 HTTP error."""
     provider = OllamaProvider(skip_health_check=True)
-    exc = urllib.error.HTTPError(url=None, code=500, msg="Server Error", hdrs=None, fp=None)  # type: ignore
+    exc = urllib.error.HTTPError(
+        url=None, code=500, msg="Server Error", hdrs=None, fp=None
+    )  # type: ignore
     with patch("urllib.request.urlopen", side_effect=exc):
         with pytest.raises(GenerationError) as exc_info:
             provider.model_info()

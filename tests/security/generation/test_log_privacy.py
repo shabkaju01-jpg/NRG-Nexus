@@ -32,7 +32,7 @@ def test_diagnostics_does_not_contain_query_text(tmp_path):
         tokenizer=FakeTokenizer(),
     )
     query = "What is the capacity of Cedar Solar UNIQUEQUERY12345?"
-    resp = svc.generate(query, retrieval_resp)
+    svc.generate(query, retrieval_resp)
 
     # Build the report JSON that the observer would write
     report_dir = tmp_path / "reports"

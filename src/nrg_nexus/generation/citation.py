@@ -45,8 +45,8 @@ class CitationMapper:
             # Validate range (FR-05-020, AC-05-016)
             if not (1 <= idx <= len(prompt_items)):
                 warnings.append(
-                    f"{ErrorCode.CITATION_OUT_OF_RANGE.value}: citation index {idx} is out of range "
-                    f"(valid: 1..{len(prompt_items)}); discarded"
+                    f"{ErrorCode.CITATION_OUT_OF_RANGE.value}: citation index {idx}"
+                    f" is out of range (valid: 1..{len(prompt_items)}); discarded"
                 )
                 continue
 

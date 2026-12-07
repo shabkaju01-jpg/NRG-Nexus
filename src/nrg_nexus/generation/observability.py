@@ -70,6 +70,7 @@ class GenerationObserver:
             # in warnings if added before freezing. Log to stderr minimally.
             import sys
             print(
-                f"{ErrorCode.REPORT_WRITE_FAILURE.value}: could not write report to {path}",
+                f"{ErrorCode.REPORT_WRITE_FAILURE.value}:"
+                f" could not write report to {path}",
                 file=sys.stderr,
             )

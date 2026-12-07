@@ -36,7 +36,9 @@ def test_err_gen_002_http_error():
     with patch("urllib.request.urlopen", return_value=_mock_response(_tags_body())):
         provider = OllamaProvider()
 
-    exc = urllib.error.HTTPError(url=None, code=503, msg="Service Unavailable", hdrs=None, fp=None)  # type: ignore
+    exc = urllib.error.HTTPError(
+        url=None, code=503, msg="Service Unavailable", hdrs=None, fp=None
+    )  # type: ignore
     with patch("urllib.request.urlopen", side_effect=exc):
         with pytest.raises(GenerationError) as exc_info:
             provider.generate("test prompt")
@@ -48,7 +50,8 @@ def test_err_gen_003_invalid_json():
     with patch("urllib.request.urlopen", return_value=_mock_response(_tags_body())):
         provider = OllamaProvider()
 
-    with patch("urllib.request.urlopen", return_value=_mock_response(b"not valid json")):
+    not_json = b"not valid json"
+    with patch("urllib.request.urlopen", return_value=_mock_response(not_json)):
         with pytest.raises(GenerationError) as exc_info:
             provider.generate("test prompt")
     assert exc_info.value.code == ErrorCode.RESPONSE_PARSE_ERROR.value

@@ -13,7 +13,8 @@ You are a grounded answer generator for an energy data platform.
 Answer ONLY from the provided evidence chunks.
 Cite evidence by chunk index number (integer >= 1).
 Respond with a JSON object with exactly two keys:
-  "answer": a string containing your answer, or null if the evidence does not support the question,
+  "answer": a string containing your answer, or null if the evidence does
+    not support the question,
   "citations": a list of integer chunk indices you used.
 Do NOT include any text before or after the JSON object.
 If the evidence does not answer the question, return {"answer": null, "citations": []}.\
@@ -37,7 +38,10 @@ class PromptBuilder:
 
         Only child_chunk_id and context_text are included (FR-05-017, FR-05-019).
         """
-        return f"[{n}] child_chunk_id: {item.child_chunk_id}\n    text: {item.context_text}"
+        return (
+            f"[{n}] child_chunk_id: {item.child_chunk_id}\n"
+            f"    text: {item.context_text}"
+        )
 
     @classmethod
     def build(cls, query: str, evidence_items: list[EvidenceItem]) -> str:

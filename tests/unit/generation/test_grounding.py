@@ -44,21 +44,32 @@ def test_answer_exactly_2048_no_length_failure():
 
 
 def test_layer4_substring_present_no_warning():
-    """AC-05-029: 50-char substring from answer found in cited context → no ERR-GEN-011."""
-    long_text = "Cedar Solar has an installed capacity of 150 MW and is a synthetic facility."
+    """AC-05-029: 50-char substring from answer found in cited context.
+
+    Expects no ERR-GEN-011 warning.
+    """
+    long_text = (
+        "Cedar Solar has an installed capacity of 150 MW"
+        " and is a synthetic facility."
+    )
     item = make_evidence_item(context_text=long_text)
     items = [item]
     cits = _make_citations(items, [1])
     checker = _make_checker()
     # Answer contains a substring that matches context
-    answer = "Cedar Solar has an installed capacity of 150 MW and is a synthetic facility."
+    answer = (
+        "Cedar Solar has an installed capacity of 150 MW"
+        " and is a synthetic facility."
+    )
     _, warnings = checker.check(answer, cits, items)
     assert not any(ErrorCode.EXTRACTIVE_SUPPORT_MISSING.value in w for w in warnings)
 
 
 def test_layer4_no_substring_emits_warning():
     """AC-05-030: no 50-char match → ERR-GEN-011 in warnings, answer kept."""
-    item = make_evidence_item(context_text="Some completely different text about wind power.")
+    item = make_evidence_item(
+        context_text="Some completely different text about wind power."
+    )
     items = [item]
     cits = _make_citations(items, [1])
     checker = _make_checker()

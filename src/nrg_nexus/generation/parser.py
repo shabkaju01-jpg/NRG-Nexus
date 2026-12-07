@@ -134,7 +134,7 @@ class ResponseParser:
             )
 
         # Handle abstention cases (FR-05-026, FR-05-031b/c)
-        answer: str | None = answer_raw  # type: ignore[assignment]
+        answer: str | None = answer_raw
         abstention_reason: str | None = None
 
         if answer is None:

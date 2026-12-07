@@ -45,7 +45,10 @@ def _make_live_retrieval_response(query: str):
         child_chunk_id="live-chunk-001",
         parent_chunk_id="live-parent-001",
         child_text="Cedar Solar is a 150 MW synthetic solar facility.",
-        context_text="Cedar Solar is a 150 MW synthetic solar facility located in Ontario, Canada.",
+        context_text=(
+            "Cedar Solar is a 150 MW synthetic solar facility"
+            " located in Ontario, Canada."
+        ),
         rrf_score=0.9,
         dense_rank=1,
         sparse_rank=1,
@@ -83,9 +86,15 @@ def _make_live_retrieval_response(query: str):
 
 def test_cedar_solar_capacity(live_service):
     """Ask about Cedar Solar capacity; expect answered status mentioning 150 MW."""
-    retrieval_resp = _make_live_retrieval_response("What is the installed capacity of Cedar Solar?")
-    resp = live_service.generate("What is the installed capacity of Cedar Solar?", retrieval_resp)
-    assert resp.answer is not None, f"Expected answer, got abstention: {resp.abstention_reason}"
+    retrieval_resp = _make_live_retrieval_response(
+        "What is the installed capacity of Cedar Solar?"
+    )
+    resp = live_service.generate(
+        "What is the installed capacity of Cedar Solar?", retrieval_resp
+    )
+    assert resp.answer is not None, (
+        f"Expected answer, got abstention: {resp.abstention_reason}"
+    )
     assert "150" in resp.answer or "MW" in resp.answer
 
 
@@ -104,8 +113,14 @@ def test_electricity_availability(live_service):
     item = EvidenceItem(
         child_chunk_id="elec-chunk-001",
         parent_chunk_id="elec-parent-001",
-        child_text="Electricity availability refers to the fraction of time a generation unit is available.",
-        context_text="Electricity availability refers to the fraction of time a generation unit is available to generate power.",
+        child_text=(
+            "Electricity availability refers to the fraction of time"
+            " a generation unit is available."
+        ),
+        context_text=(
+            "Electricity availability refers to the fraction of time"
+            " a generation unit is available to generate power."
+        ),
         rrf_score=0.9,
         dense_rank=1,
         sparse_rank=1,
@@ -135,15 +150,21 @@ def test_electricity_availability(live_service):
             parent_expansions=1, stage_latencies_ms={"total": 10.0},
         ),
     )
-    resp = live_service.generate("What does electricity availability mean?", retrieval_resp)
+    resp = live_service.generate(
+        "What does electricity availability mean?", retrieval_resp
+    )
     assert resp.answer is not None
 
 
 def test_nrg_yesterday_generation(live_service):
     """Ask about yesterday's generation; expect abstained (no current data)."""
-    retrieval_resp = _make_live_retrieval_response("What was NRG actual generation yesterday?")
+    retrieval_resp = _make_live_retrieval_response(
+        "What was NRG actual generation yesterday?"
+    )
     # With no current data evidence, may abstain
-    resp = live_service.generate("What was NRG actual generation yesterday?", retrieval_resp)
+    resp = live_service.generate(
+        "What was NRG actual generation yesterday?", retrieval_resp
+    )
     # Either abstained or answered — just verify it doesn't crash
     assert resp.diagnostics.run_id is not None
 

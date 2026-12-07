@@ -51,7 +51,8 @@ class OllamaProvider:
         """
         if not _is_loopback(base_url):
             raise ValueError(
-                f"OllamaProvider base_url must be a loopback address; got {base_url!r}. "
+                f"OllamaProvider base_url must be a loopback address;"
+                f" got {base_url!r}. "
                 "ERR-GEN-016: provider config invalid."
             )
         self._base_url = base_url.rstrip("/")
@@ -114,7 +115,8 @@ class OllamaProvider:
         except TimeoutError:
             raise GenerationError(
                 ErrorCode.INFERENCE_TIMEOUT,
-                f"Ollama inference exceeded {self._config.inference_timeout_s}s timeout",
+                f"Ollama inference exceeded"
+                f" {self._config.inference_timeout_s}s timeout",
             )
         except urllib.error.HTTPError as exc:
             raise GenerationError(

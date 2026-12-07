@@ -11,14 +11,10 @@ full integration tests (which would require a live index).
 """
 from __future__ import annotations
 
-import json
-from pathlib import Path
-from unittest.mock import MagicMock, patch
 
-import pytest
-
-
-def _make_child_chunk_dict(child_id: str, parent_id: str, text: str = "child text") -> dict:
+def _make_child_chunk_dict(
+    child_id: str, parent_id: str, text: str = "child text"
+) -> dict:
     """Return a dict matching all required ChildChunk fields."""
     return {
         "child_chunk_id": child_id,
@@ -53,7 +49,9 @@ def _make_child_chunk_dict(child_id: str, parent_id: str, text: str = "child tex
 def test_td020_fix_in_service_source():
     """TD-020 fix is present: service.py uses parent_budget_tokens check."""
     import inspect
+
     from nrg_nexus.retrieval import service
+
     source = inspect.getsource(service)
     # The fix uses parent_budget_tokens > 0 condition
     assert "parent_budget_tokens > 0" in source
@@ -125,7 +123,7 @@ def test_td020_expand_true_with_present_parent_uses_parent_text():
     if parent_budget_tokens > 0:
         context_text = context_map.get(child_id)
         if context_text is None:
-            warnings.append(f"TD-020: excluded")
+            warnings.append("TD-020: excluded")
             excluded = True
     else:
         context_text = child_text
@@ -138,7 +136,9 @@ def test_td020_expand_true_with_present_parent_uses_parent_text():
 def test_td020_service_code_does_not_fallback_to_chunk_text_when_expand_true():
     """TD-020: service.py with expand=True no longer falls back to chunk.text."""
     import inspect
+
     from nrg_nexus.retrieval import service
+
     source = inspect.getsource(service.RetrievalService.retrieve)
 
     # The old fallback pattern should be replaced

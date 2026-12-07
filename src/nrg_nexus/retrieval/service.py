@@ -390,8 +390,9 @@ class RetrievalService:
 
             # TD-020: When parent_budget_tokens > 0, expansion was requested.
             # If child_id is absent from context_map, exclude the evidence item
-            # and add a warning — do not silently substitute chunk.text as parent context.
-            # When parent_budget_tokens == 0, context_map is empty and chunk.text is correct.
+            # and add a warning — do not silently substitute chunk.text as parent
+            # context. When parent_budget_tokens == 0, context_map is empty and
+            # chunk.text is correct.
             if request.parent_budget_tokens > 0:
                 # expand=True: parent expansion was requested
                 context_text = context_map.get(child_id)

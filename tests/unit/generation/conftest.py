@@ -17,7 +17,9 @@ def make_evidence_item(
     child_chunk_id: str = "child-001",
     parent_chunk_id: str = "parent-001",
     child_text: str = "Child text.",
-    context_text: str = "Parent context text with energy data 150 MW installed capacity.",
+    context_text: str = (
+        "Parent context text with energy data 150 MW installed capacity."
+    ),
     rrf_score: float = 0.9,
     document_id: str = "doc-001",
     version_id: str = "ver-001",

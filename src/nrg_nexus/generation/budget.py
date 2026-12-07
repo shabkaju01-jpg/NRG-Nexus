@@ -5,10 +5,16 @@ Sorts by descending rrf_score, never truncates an individual item (FR-05-009).
 """
 from __future__ import annotations
 
+from typing import Protocol
+
 from nrg_nexus.retrieval.models import EvidenceItem
 
 from .config import INPUT_BUDGET, NUM_PREDICT, SAFETY_MARGIN
 from .exceptions import ErrorCode, GenerationError
+
+
+class _Tokenizer(Protocol):
+    def count(self, text: str) -> int: ...
 
 
 class ContextBudgeter:
@@ -28,7 +34,7 @@ class ContextBudgeter:
     SAFETY_MARGIN = SAFETY_MARGIN
     INPUT_BUDGET = INPUT_BUDGET
 
-    def __init__(self, tokenizer: object) -> None:
+    def __init__(self, tokenizer: _Tokenizer) -> None:
         """Args:
             tokenizer: SnapshotTokenizer instance with a count(text: str) -> int method.
         """
@@ -71,7 +77,8 @@ class ContextBudgeter:
 
         if omitted > 0:
             warnings.append(
-                f"Budget: {omitted} evidence item(s) omitted (input budget {INPUT_BUDGET} tokens)"
+                f"Budget: {omitted} evidence item(s) omitted"
+                f" (input budget {INPUT_BUDGET} tokens)"
             )
 
         return selected, omitted, warnings

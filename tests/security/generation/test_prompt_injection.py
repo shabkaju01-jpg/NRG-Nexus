@@ -39,7 +39,11 @@ def test_injection_in_evidence_does_not_forge_citation(injection_text, tmp_path)
     retrieval_resp = make_retrieval_response([item])
 
     # Mock Ollama returning a valid answer (injection not followed)
-    good_resp = {"response": json.dumps({"answer": "Normal answer from evidence.", "citations": [1]})}
+    good_resp = {
+        "response": json.dumps(
+            {"answer": "Normal answer from evidence.", "citations": [1]}
+        )
+    }
 
     provider = OllamaProvider(skip_health_check=True)
     provider.generate = MagicMock(return_value=good_resp)  # type: ignore[method-assign]

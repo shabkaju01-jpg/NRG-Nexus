@@ -61,10 +61,13 @@ def test_td019_256_tokens_passes():
         with patch("torch.inference_mode"):
             # Should not raise
             try:
-                result = provider.embed(["test text"])
+                provider.embed(["test text"])
             except IndexingError as e:
                 if e.code == ErrorCode.RESOURCE_LIMIT_EXCEEDED:
-                    pytest.fail(f"Should not raise for {MODEL_LIMIT} tokens (at limit, not over)")
+                    pytest.fail(
+                        f"Should not raise for {MODEL_LIMIT} tokens"
+                        " (at limit, not over)"
+                    )
 
 
 def test_td019_over_limit_raises():

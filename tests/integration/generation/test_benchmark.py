@@ -23,13 +23,15 @@ def test_benchmark_nonexistent_fixture(tmp_path, capsys):
 def test_benchmark_empty_fixture(tmp_path, capsys):
     """Benchmark with no answerable questions runs without crash."""
     fixture = _make_fixture(tmp_path, [{"question": "test?", "answerable": False}])
-    with patch("nrg_nexus.generation.cli._run_benchmark", return_value=0) as mock_run:
+    with patch("nrg_nexus.generation.cli._run_benchmark", return_value=0):
         exit_code = main(["benchmark", "--fixture", str(fixture)])
     assert exit_code == 0
 
 
 def test_benchmark_fixture_with_answerable(tmp_path, capsys):
     """Benchmark correctly identifies answerable questions."""
+    import argparse
+
     questions = [
         {"question": "Q1?", "answerable": True},
         {"question": "Q2?", "answerable": False},
@@ -37,14 +39,16 @@ def test_benchmark_fixture_with_answerable(tmp_path, capsys):
     ]
     fixture = _make_fixture(tmp_path, questions)
 
-    import argparse
     args = argparse.Namespace(
         fixture=str(fixture),
         variant="GB05-01",
     )
 
     # Patch at the module level where the lazy imports resolve
-    with patch("nrg_nexus.retrieval.service.RetrievalService", side_effect=Exception("no index")):
+    with patch(
+        "nrg_nexus.retrieval.service.RetrievalService",
+        side_effect=Exception("no index"),
+    ):
         from nrg_nexus.generation.cli import _run_benchmark
         exit_code = _run_benchmark(args)
 
@@ -53,13 +57,20 @@ def test_benchmark_fixture_with_answerable(tmp_path, capsys):
 
 def test_benchmark_report_structure(tmp_path, capsys):
     """Benchmark exits 0 even when services unavailable."""
+    import argparse
+
+    from nrg_nexus.generation.exceptions import ErrorCode, GenerationError
+
     questions = [{"question": "What is Cedar Solar capacity?", "answerable": True}]
     fixture = _make_fixture(tmp_path, questions)
 
-    import argparse
     args = argparse.Namespace(fixture=str(fixture), variant="GB05-04")
 
-    # Services fail (no live index) — benchmark exits 0
-    exit_code = _run_benchmark(args)
+    # Mock OllamaProvider so no live Ollama connection is attempted
+    with patch(
+        "nrg_nexus.generation.ollama.OllamaProvider",
+        side_effect=GenerationError(ErrorCode.OLLAMA_UNAVAILABLE, "not running"),
+    ):
+        exit_code = _run_benchmark(args)
 
     assert exit_code == 0

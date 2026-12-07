@@ -72,7 +72,10 @@ def test_generation_response_frozen():
 
 
 def test_generation_response_json_serializable():
-    """GenerationResponse.model_dump_json() succeeds without custom encoders (NFR-05-015)."""
+    """GenerationResponse.model_dump_json() succeeds without custom encoders.
+
+    NFR-05-015.
+    """
     diag = _make_diag()
     cit = _make_citation()
     resp = GenerationResponse(

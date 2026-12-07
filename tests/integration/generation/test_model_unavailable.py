@@ -25,7 +25,9 @@ def test_model_not_found_in_model_info():
     with patch("urllib.request.urlopen", return_value=_mock_response(tags_body)):
         provider = OllamaProvider(skip_health_check=True)
 
-    exc = urllib.error.HTTPError(url=None, code=404, msg="Not Found", hdrs=None, fp=None)  # type: ignore
+    exc = urllib.error.HTTPError(
+        url=None, code=404, msg="Not Found", hdrs=None, fp=None
+    )  # type: ignore
     with patch("urllib.request.urlopen", side_effect=exc):
         with pytest.raises(GenerationError) as exc_info:
             provider.model_info()

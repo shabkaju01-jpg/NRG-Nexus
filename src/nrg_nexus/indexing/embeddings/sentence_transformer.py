@@ -135,7 +135,8 @@ class SentenceTransformerProvider:
             if token_count > MODEL_LIMIT:
                 raise IndexingError(
                     ErrorCode.RESOURCE_LIMIT_EXCEEDED,
-                    f"Embedding input has {token_count} tokens, exceeds limit {MODEL_LIMIT}",
+                    f"Embedding input has {token_count} tokens,"
+                    f" exceeds limit {MODEL_LIMIT}",
                 )
         if not inputs:
             return []

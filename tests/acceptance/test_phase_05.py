@@ -100,7 +100,10 @@ def test_ac_05_003_inference_params():
     def capture(req, timeout=None):
         captured.append(req.data)
         resp = MagicMock()
-        resp.read.return_value = json.dumps({"response": '{"answer": "x", "citations": []}', "eval_count": 1}).encode()
+        resp.read.return_value = json.dumps({
+            "response": '{"answer": "x", "citations": []}',
+            "eval_count": 1,
+        }).encode()
         resp.__enter__ = MagicMock(return_value=resp)
         resp.__exit__ = MagicMock(return_value=False)
         return resp
@@ -162,8 +165,18 @@ def test_ac_05_006_timeout():
 def test_ac_05_007_selection_within_budget():
     """AC-05-007: items exceeding budget excluded; total tokens <= 3328."""
     items = [
-        make_evidence_item(child_chunk_id="c1", context_text="A" * 100, rrf_score=0.9, content_sha256="a" * 64),
-        make_evidence_item(child_chunk_id="c2", context_text="B" * 3300, rrf_score=0.5, content_sha256="b" * 64),
+        make_evidence_item(
+            child_chunk_id="c1",
+            context_text="A" * 100,
+            rrf_score=0.9,
+            content_sha256="a" * 64,
+        ),
+        make_evidence_item(
+            child_chunk_id="c2",
+            context_text="B" * 3300,
+            rrf_score=0.5,
+            content_sha256="b" * 64,
+        ),
     ]
     budgeter = ContextBudgeter(FakeTokenizer())
     # FakeTokenizer returns 10 for any text; both fit in 3328
@@ -198,12 +211,23 @@ def test_ac_05_009_omitted_count():
             return 10
 
     items = [
-        make_evidence_item(child_chunk_id="c1", context_text="A" * 100, rrf_score=0.9, content_sha256="a" * 64),
-        make_evidence_item(child_chunk_id="c2", context_text="B" * 100 + "BBBB", rrf_score=0.5, content_sha256="b" * 64),
+        make_evidence_item(
+            child_chunk_id="c1",
+            context_text="A" * 100,
+            rrf_score=0.9,
+            content_sha256="a" * 64,
+        ),
+        make_evidence_item(
+            child_chunk_id="c2",
+            context_text="B" * 100 + "BBBB",
+            rrf_score=0.5,
+            content_sha256="b" * 64,
+        ),
     ]
     budgeter = ContextBudgeter(BigTokenizer())
     selected, omitted, _ = budgeter.select(items)
-    # First item uses 10 tokens; second needs INPUT_BUDGET tokens, 10+3328 > 3328 → excluded
+    # First item uses 10 tokens; second needs INPUT_BUDGET tokens,
+    # 10+3328 > 3328 → excluded
     assert omitted == 1
 
 
@@ -375,7 +399,10 @@ def test_ac_05_026_missing_citations_key():
 
 def test_ac_05_027_layer2_out_of_range():
     """AC-05-027: citation index 7 when only 3 items → discarded, not exception."""
-    items = [make_evidence_item(child_chunk_id=f"c{i}", content_sha256=chr(97+i)*64) for i in range(3)]
+    items = [
+        make_evidence_item(child_chunk_id=f"c{i}", content_sha256=chr(97 + i) * 64)
+        for i in range(3)
+    ]
     mapper = CitationMapper()
     cits, warnings = mapper.map([7], items)
     assert len(cits) == 0
@@ -396,7 +423,10 @@ def test_ac_05_028_layer3_answer_too_long():
 # ---- AC-05-029: Layer 4 no warning when substring present -------------------
 
 def test_ac_05_029_layer4_substring_no_warning():
-    text = "Cedar Solar has an installed capacity of 150 MW and is a synthetic facility in Canada."
+    text = (
+        "Cedar Solar has an installed capacity of 150 MW"
+        " and is a synthetic facility in Canada."
+    )
     item = make_evidence_item(context_text=text)
     checker = GroundingChecker()
     mapper = CitationMapper()
@@ -459,7 +489,9 @@ def test_ac_05_035_no_citations_abstains(tmp_path):
 
 def test_ac_05_036_valid_response(tmp_path):
     svc, retrieval_resp = _make_service(
-        {"response": json.dumps({"answer": "Cedar Solar is 150 MW.", "citations": [1]})},
+        {"response": json.dumps(
+            {"answer": "Cedar Solar is 150 MW.", "citations": [1]}
+        )},
         tmp_path,
     )
     resp = svc.generate("test?", retrieval_resp)
@@ -494,7 +526,10 @@ def test_ac_05_038_stage_latencies(tmp_path):
 
 
 def test_ac_05_039_evidence_counts(tmp_path):
-    items = [make_evidence_item(child_chunk_id=f"c{i}", content_sha256=chr(97+i)*64) for i in range(2)]
+    items = [
+        make_evidence_item(child_chunk_id=f"c{i}", content_sha256=chr(97 + i) * 64)
+        for i in range(2)
+    ]
     provider = OllamaProvider(skip_health_check=True)
     provider.generate = MagicMock(  # type: ignore[method-assign]
         return_value={"response": json.dumps({"answer": "A.", "citations": [1]})}

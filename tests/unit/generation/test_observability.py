@@ -9,7 +9,9 @@ from nrg_nexus.generation.models import GenerationDiagnostics, GenerationRespons
 from nrg_nexus.generation.observability import GenerationObserver
 
 
-def _make_response(tmp_path: Path, run_id: str = None, omitted: int = 0) -> GenerationResponse:
+def _make_response(
+    tmp_path: Path, run_id: str = None, omitted: int = 0
+) -> GenerationResponse:
     if run_id is None:
         run_id = str(uuid.uuid4())
     diag = GenerationDiagnostics(
@@ -39,7 +41,7 @@ def _make_response(tmp_path: Path, run_id: str = None, omitted: int = 0) -> Gene
 
 
 def test_report_file_created(tmp_path):
-    """AC-05-040: report file created at data/reports/generation/generation_<run_id>.json."""
+    """AC-05-040: report file created at generation_<run_id>.json."""
     run_id = str(uuid.uuid4())
     resp = _make_response(tmp_path, run_id=run_id)
     observer = GenerationObserver(tmp_path)

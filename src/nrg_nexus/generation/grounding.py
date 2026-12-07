@@ -63,18 +63,23 @@ class GroundingChecker:
 
         # Layer 3a: non-empty after strip
         if not answer.strip():
-            failures.append(f"{ErrorCode.SCHEMA_VALIDATION_FAILURE.value}: answer is empty after stripping")
+            failures.append(
+                f"{ErrorCode.SCHEMA_VALIDATION_FAILURE.value}:"
+                " answer is empty after stripping"
+            )
 
         # Layer 3b: length <= 2048 (FR-05-029b, AC-05-028)
         if len(answer) > self._MAX_ANSWER_LEN:
             failures.append(
-                f"{ErrorCode.ANSWER_LENGTH_EXCEEDED.value}: answer length {len(answer)} > {self._MAX_ANSWER_LEN}"
+                f"{ErrorCode.ANSWER_LENGTH_EXCEEDED.value}: answer length"
+                f" {len(answer)} > {self._MAX_ANSWER_LEN}"
             )
 
         # Layer 3c: at least one citation (FR-05-029c, FR-05-032)
         if len(citations) == 0:
             failures.append(
-                f"{ErrorCode.NO_CITATIONS_AFTER_FILTER.value}: non-null answer has zero valid citations"
+                f"{ErrorCode.NO_CITATIONS_AFTER_FILTER.value}:"
+                " non-null answer has zero valid citations"
             )
 
         # Layer 4: extractive support (FR-05-030, AC-05-029, AC-05-030)
@@ -108,7 +113,8 @@ class GroundingChecker:
 
             if not found:
                 warnings.append(
-                    f"{ErrorCode.EXTRACTIVE_SUPPORT_MISSING.value}: no 50-character substring "
+                    f"{ErrorCode.EXTRACTIVE_SUPPORT_MISSING.value}:"
+                    " no 50-character substring "
                     "from the answer found in cited evidence (advisory — answer kept)"
                 )
 

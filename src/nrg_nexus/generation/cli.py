@@ -2,7 +2,8 @@
 
 Usage:
     python -m nrg_nexus.generation.cli generate --query "text" [--top-k N] [--json]
-    python -m nrg_nexus.generation.cli benchmark [--fixture PATH] [--variant all|GB05-01..04]
+    python -m nrg_nexus.generation.cli benchmark [--fixture PATH]
+        [--variant all|GB05-01..04]
 """
 from __future__ import annotations
 
@@ -23,7 +24,12 @@ def _build_parser() -> argparse.ArgumentParser:
     gen = sub.add_parser("generate", help="Generate a grounded answer")
     gen.add_argument("--query", required=True, help="Question text")
     gen.add_argument("--top-k", type=int, default=10, help="Retrieval top-k")
-    gen.add_argument("--json", action="store_true", dest="json_output", help="Output JSON")
+    gen.add_argument(
+        "--json",
+        action="store_true",
+        dest="json_output",
+        help="Output JSON",
+    )
 
     # benchmark subcommand (FR-05-036, AC-05-044)
     bench = sub.add_parser("benchmark", help="Run generation benchmark")
@@ -132,11 +138,11 @@ def _run_benchmark(args: argparse.Namespace) -> int:
     root = Path.cwd()
 
     # Variant configurations
-    variant_configs = {
+    variant_configs: dict[str, dict[str, float]] = {
         "GB05-01": {"dense_weight": 1.0, "sparse_weight": 0.0},
         "GB05-02": {"dense_weight": 0.0, "sparse_weight": 1.0},
         "GB05-03": {"dense_weight": 1.0, "sparse_weight": 1.0},
-        "GB05-04": {"dense_weight": 1.0, "sparse_weight": 1.0, "top_k": 5},
+        "GB05-04": {"dense_weight": 1.0, "sparse_weight": 1.0, "top_k": 5.0},
     }
 
     if args.variant == "all":
@@ -144,11 +150,12 @@ def _run_benchmark(args: argparse.Namespace) -> int:
     else:
         variants_to_run = [args.variant]
 
+    variants_report: dict[str, object] = {}
     report: dict[str, object] = {
         "timestamp": datetime.datetime.now(datetime.UTC).isoformat(),
         "fixture": str(fixture_path),
         "answerable_count": len(answerable),
-        "variants": {},
+        "variants": variants_report,
     }
 
     try:
@@ -156,7 +163,7 @@ def _run_benchmark(args: argparse.Namespace) -> int:
         retrieval_svc = RetrievalService(root, retrieval_config)
     except Exception as exc:
         print(f"Retrieval setup failed: {exc}", file=sys.stderr)
-        retrieval_svc = None  # type: ignore[assignment]
+        retrieval_svc = None
 
     gen_config = GenerationConfig()
     try:
@@ -182,7 +189,7 @@ def _run_benchmark(args: argparse.Namespace) -> int:
                     raise RuntimeError("Retrieval service unavailable")
 
 
-                top_k = v_cfg.get("top_k", 10)
+                top_k = v_cfg.get("top_k", 10.0)
                 dense_w = v_cfg.get("dense_weight", 1.0)
                 sparse_w = v_cfg.get("sparse_weight", 1.0)
 
@@ -230,10 +237,15 @@ def _run_benchmark(args: argparse.Namespace) -> int:
         total = len(results)
         answered_n = sum(1 for r in results if r["answered"])
         abstained_n = sum(1 for r in results if r["abstained"])
-        mean_cit = sum(int(r["citation_count"]) for r in results) / max(total, 1)  # type: ignore[arg-type]
-        mean_lat = sum(float(r["latency_ms"]) for r in results) / max(total, 1)  # type: ignore[arg-type]
+        from typing import cast as _cast
+        cit_counts = [
+            int(_cast(float, r["citation_count"])) for r in results
+        ]
+        lat_values = [float(_cast(float, r["latency_ms"])) for r in results]
+        mean_cit = sum(cit_counts) / max(total, 1)
+        mean_lat = sum(lat_values) / max(total, 1)
 
-        report["variants"][variant_id] = {  # type: ignore[index]
+        variants_report[variant_id] = {
             "answer_rate": round(answered_n / max(total, 1), 3),
             "abstention_rate": round(abstained_n / max(total, 1), 3),
             "mean_citation_count": round(mean_cit, 2),

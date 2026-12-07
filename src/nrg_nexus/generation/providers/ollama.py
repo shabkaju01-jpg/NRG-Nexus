@@ -50,7 +50,9 @@ class OllamaProvider:
         url = f"{self._base_url}/api/tags"
         req = urllib.request.Request(url, method="GET")
         try:
-            with urllib.request.urlopen(req, timeout=self._config.connect_timeout_s) as resp:
+            with urllib.request.urlopen(
+                req, timeout=self._config.connect_timeout_s
+            ) as resp:
                 raw = resp.read()
                 data: dict[str, Any] = json.loads(raw)
                 models = data.get("models", [])
@@ -73,7 +75,9 @@ class OllamaProvider:
             url, data=body, method="POST", headers={"Content-Type": "application/json"}
         )
         try:
-            with urllib.request.urlopen(req, timeout=self._config.connect_timeout_s) as resp:
+            with urllib.request.urlopen(
+                req, timeout=self._config.connect_timeout_s
+            ) as resp:
                 raw = resp.read()
                 return json.loads(raw)  # type: ignore[no-any-return]
         except urllib.error.HTTPError as exc:
@@ -123,7 +127,9 @@ class OllamaProvider:
             url, data=body, method="POST", headers={"Content-Type": "application/json"}
         )
         try:
-            with urllib.request.urlopen(req, timeout=config.inference_timeout_s) as resp:
+            with urllib.request.urlopen(
+                req, timeout=config.inference_timeout_s
+            ) as resp:
                 raw = resp.read()
         except TimeoutError:
             raise GenerationError(

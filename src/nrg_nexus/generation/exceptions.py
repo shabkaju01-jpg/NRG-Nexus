@@ -5,10 +5,10 @@ Error messages never include raw exception payloads, PII, or sensitive data.
 """
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class ErrorCode(str, Enum):
+class ErrorCode(StrEnum):
     # Blocking errors (raise GenerationError)
     OLLAMA_UNAVAILABLE = "ERR-GEN-001"
     OLLAMA_HTTP_ERROR = "ERR-GEN-002"
@@ -45,7 +45,8 @@ class GenerationError(Exception):
         message: str,
         context: dict[str, object] | None = None,
     ) -> None:
-        # Always extract the string value, whether we get an ErrorCode enum or a plain str
+        # Always extract the string value, whether we get an ErrorCode enum
+        # or a plain str
         if isinstance(code, ErrorCode):
             self.code = code.value
         else:

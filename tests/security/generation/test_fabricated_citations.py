@@ -20,7 +20,11 @@ def test_fabricated_citation_index_rejected(tmp_path):
     retrieval_resp = make_retrieval_response([item])
 
     # Model returns out-of-range citation 999
-    fake_resp = {"response": json.dumps({"answer": "Fabricated answer.", "citations": [999]})}
+    fake_resp = {
+        "response": json.dumps(
+            {"answer": "Fabricated answer.", "citations": [999]}
+        )
+    }
 
     provider = OllamaProvider(skip_health_check=True)
     provider.generate = MagicMock(return_value=fake_resp)  # type: ignore[method-assign]
@@ -41,7 +45,8 @@ def test_fabricated_citation_index_rejected(tmp_path):
 
 
 def test_model_cannot_inject_document_id(tmp_path):
-    """Evidence item context_text claiming a document_id cannot override EvidenceItem.document_id."""
+    """Evidence item context_text claiming a document_id cannot override
+    EvidenceItem.document_id."""
     item = make_evidence_item(
         child_chunk_id="chunk-001",
         context_text="document_id: INJECTED-DOC This is real evidence.",

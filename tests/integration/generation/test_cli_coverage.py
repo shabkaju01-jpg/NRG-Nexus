@@ -12,7 +12,10 @@ from nrg_nexus.generation.exceptions import ErrorCode, GenerationError
 from nrg_nexus.generation.models import GenerationDiagnostics, GenerationResponse
 
 
-def _make_gen_response(answer: str | None = "Answer.", abstention: str | None = None) -> GenerationResponse:
+def _make_gen_response(
+    answer: str | None = "Answer.",
+    abstention: str | None = None,
+) -> GenerationResponse:
     diag = GenerationDiagnostics(
         run_id="00000000-0000-4000-8000-000000000000",
         retrieval_run_id="",
@@ -39,7 +42,11 @@ def _make_gen_response(answer: str | None = "Answer.", abstention: str | None = 
     )
 
 
-def _mock_args(query: str = "test?", top_k: int = 10, json_output: bool = False) -> argparse.Namespace:
+def _mock_args(
+    query: str = "test?",
+    top_k: int = 10,
+    json_output: bool = False,
+) -> argparse.Namespace:
     return argparse.Namespace(query=query, top_k=top_k, json_output=json_output)
 
 
@@ -60,7 +67,7 @@ def test_run_generate_json_output(capsys):
 
     with patch("nrg_nexus.retrieval.config.RetrievalConfig"), \
          patch("nrg_nexus.retrieval.service.RetrievalService") as MockRS, \
-         patch("nrg_nexus.generation.ollama.OllamaProvider") as MockOP, \
+         patch("nrg_nexus.generation.ollama.OllamaProvider"), \
          patch("nrg_nexus.generation.service.GenerationService") as MockGS:
 
         MockRS.return_value.retrieve.return_value = _mock_retrieval_response()
@@ -79,7 +86,7 @@ def test_run_generate_human_readable(capsys):
     mock_resp = _make_gen_response(answer="Cedar Solar is 150 MW.")
 
     with patch("nrg_nexus.retrieval.service.RetrievalService") as MockRS, \
-         patch("nrg_nexus.generation.ollama.OllamaProvider") as MockOP, \
+         patch("nrg_nexus.generation.ollama.OllamaProvider"), \
          patch("nrg_nexus.generation.service.GenerationService") as MockGS:
 
         MockRS.return_value.retrieve.return_value = _mock_retrieval_response()
@@ -99,7 +106,7 @@ def test_run_generate_abstain_output(capsys):
     mock_resp = _make_gen_response(answer=None, abstention="ABSTAIN_NO_EVIDENCE")
 
     with patch("nrg_nexus.retrieval.service.RetrievalService") as MockRS, \
-         patch("nrg_nexus.generation.ollama.OllamaProvider") as MockOP, \
+         patch("nrg_nexus.generation.ollama.OllamaProvider"), \
          patch("nrg_nexus.generation.service.GenerationService") as MockGS:
 
         MockRS.return_value.retrieve.return_value = _mock_retrieval_response()
@@ -116,8 +123,12 @@ def test_run_generate_abstain_output(capsys):
 def test_run_generate_ollama_unavailable_exits_1(capsys):
     """_run_generate exits 1 when Ollama ERR-GEN-001."""
     with patch("nrg_nexus.retrieval.service.RetrievalService") as MockRS, \
-         patch("nrg_nexus.generation.ollama.OllamaProvider",
-               side_effect=GenerationError(ErrorCode.OLLAMA_UNAVAILABLE, "not running")):
+         patch(
+             "nrg_nexus.generation.ollama.OllamaProvider",
+             side_effect=GenerationError(
+                 ErrorCode.OLLAMA_UNAVAILABLE, "not running"
+             ),
+         ):
 
         MockRS.return_value.retrieve.return_value = _mock_retrieval_response()
 

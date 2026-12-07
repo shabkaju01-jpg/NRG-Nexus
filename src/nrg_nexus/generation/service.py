@@ -105,7 +105,10 @@ class GenerationService:
         try:
             retrieval_run_id = retrieval_response.diagnostics.run_id
         except AttributeError:
-            warnings.append(f"{ErrorCode.RETRIEVAL_RUN_MISSING.value}: retrieval response has no run_id")
+            warnings.append(
+                f"{ErrorCode.RETRIEVAL_RUN_MISSING.value}:"
+                " retrieval response has no run_id"
+            )
 
         evidence_count_in = len(retrieval_response.evidence)
 
@@ -207,10 +210,6 @@ class GenerationService:
             mapper = CitationMapper()
             citations, cit_warnings = mapper.map(raw_citations, selected_items)
             warnings.extend(cit_warnings)
-            # Count discarded citation entries
-            discarded = len(raw_citations) - len(
-                [c for i, c in enumerate(citations)]
-            )
 
         # -- Step 7: Grounding Layers 3 and 4 --
         t0 = time.perf_counter()
@@ -232,9 +231,7 @@ class GenerationService:
         stage_latencies["total"] = (time.perf_counter() - t_total) * 1000
 
         # -- Step 8: Build diagnostics and response --
-        if omitted_count > 0:
-            warnings_check = any("Budget:" in w for w in warnings)
-            # already added by budgeter
+        # (budget warnings already added by budgeter above)
 
         diag = GenerationDiagnostics(
             run_id=run_id,

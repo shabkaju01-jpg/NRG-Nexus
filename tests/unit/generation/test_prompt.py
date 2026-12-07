@@ -42,7 +42,7 @@ def test_query_appears_verbatim():
 
 
 def test_system_prompt_instructions():
-    """AC-05-015: system prompt includes citation-by-index instruction, JSON schema, abstention."""
+    """AC-05-015: system prompt includes citation-by-index, JSON schema, abstention."""
     # Citation by integer
     assert "integer" in SYSTEM_PROMPT.lower() or "chunk index" in SYSTEM_PROMPT.lower()
     # JSON keys

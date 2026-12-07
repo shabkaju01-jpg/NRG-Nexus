@@ -37,7 +37,9 @@ def test_select_within_budget(evidence_item, evidence_item_2):
     """AC-05-007: items exceeding budget are excluded."""
     # Each item context_text: short text, 50 chars each
     item1 = make_evidence_item(context_text="A" * 50, rrf_score=0.9)
-    item2 = make_evidence_item(child_chunk_id="c2", context_text="B" * 50, rrf_score=0.5)
+    item2 = make_evidence_item(
+        child_chunk_id="c2", context_text="B" * 50, rrf_score=0.5
+    )
     # Total = 100; well within 3328 budget
     budgeter = ContextBudgeter(FakeTokenizer())
     selected, omitted, warnings = budgeter.select([item1, item2])
