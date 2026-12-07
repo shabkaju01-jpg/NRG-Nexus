@@ -10,7 +10,11 @@
     "target": "develop",
     "acceptance_date": "2026-12-06",
     "acceptance_verdict": "PASS",
-    "review_verdict": "APPROVED"
+    "review_verdict": "APPROVED",
+    "stabilization_commit": "76cbc4899887dd073984f7902b10004b29805501",
+    "stabilization_date": "2026-12-07",
+    "stabilization_status": "COMPLETE",
+    "st04_items_count": 12
   },
   "05": "planned",
   "06": "planned",

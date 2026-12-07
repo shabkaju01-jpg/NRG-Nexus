@@ -515,7 +515,7 @@ all git operations.
 
 ---
 
-- [ ] T04-16 Benchmark runner and query fixture
+- [x] T04-16 Benchmark runner and query fixture
   Refs: NFR-04-003, benchmark methodology (B04-01..B04-04);
         AC-04-044.
   Deps: T04-14.
@@ -542,6 +542,14 @@ all git operations.
   Tests: `tests/integration/retrieval/test_benchmark.py` — run benchmark
          with fixture queries; assert report JSON has keys for all variants
          and all metrics@K; Recall@10 ≥ 0 (non-negative sanity).
+
+  **COMPLETE (ST04-09):** Fixture populated with 10 queries and relevance judgements
+  (9 single-relevant + 1 two-relevant). Actual results:
+  B04-01: Recall@5=1.00, Precision@1=0.70, nDCG@5=0.869, MRR=0.825.
+  B04-02: Recall@5=1.00, Precision@1=0.80, nDCG@5=0.906, MRR=0.875.
+  B04-03: Recall@5=1.00, Precision@1=0.70, nDCG@5=0.869, MRR=0.825.
+  B04-04: Recall@5=1.00, Precision@1=0.70, nDCG@5=0.869, MRR=0.825.
+  Evidence: stabilization-codex-report.json §st04_09, verify-report.json §benchmark_results.
 
 ---
 

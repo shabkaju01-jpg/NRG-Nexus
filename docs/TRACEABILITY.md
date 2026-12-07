@@ -105,10 +105,12 @@ Kiro resolved a dependency typing blocker by pinning pydantic 2.10.3.
 ## Phase 04 — hybrid-retrieval (requirement-level)
 
 Acceptance criteria AC-04-001..AC-04-045 per the Phase 04 spec; coverage
-86.11% on `nrg_nexus.retrieval` (required ≥ 85%); 308 tests pass (2 known
-pre-existing UTF-8 TD failures, 5 skipped). Local dataset: 32 child chunks
+86.87% on `nrg_nexus.retrieval` (required ≥ 85%); 338 tests pass, 5 skipped,
+0 failed (stabilization; original delivery: 308 passed, 2 known pre-existing
+UTF-8 TD failures, 5 skipped). Local dataset: 32 child chunks
 indexed into sparse_index.sqlite3 (622 terms, avgdl=63.0625), idempotent
-second sync confirmed.
+second sync confirmed. Active generation after ST04-01 rebuild:
+`02a181be2105471ab0d77274f40dad5f`, fingerprint `7e048bbbc6f02b40`.
 
 | Requirement | Title | Acceptance | Test evidence | Status |
 |---|---|---|---|---|
@@ -194,7 +196,7 @@ second sync confirmed.
 | AC-04-031 | Parent lookup | PASS | tests/unit/retrieval/test_context.py (5 tests) |
 | AC-04-032 | Token budget enforced | PASS | tests/unit/retrieval/test_context.py::test_budget_stops_expansion |
 | AC-04-033 | Parent deduplication | PASS | tests/unit/retrieval/test_context.py::test_shared_parent_deduplication |
-| AC-04-034 | Parent ordering | PARTIAL | Parents deduplicated correctly; ordered by RRF score of first child rather than sequence_number. Review finding F04-06 (MINOR). No test failure. |
+| AC-04-034 | Parent ordering | PASS | ST04-08: context.py expand() now returns parents sorted by sequence_number ascending; ordering by RRF score of first child corrected; stabilization commit 76cbc48 |
 | AC-04-035 | All provenance fields present | PASS | tests/integration/retrieval/test_lifecycle.py; 100% coverage on models.py |
 | AC-04-036 | Score fields present | PASS | tests/integration/retrieval/test_lifecycle.py |
 | AC-04-037 | is_synthetic flag | PASS | is_synthetic carried from child_chunks.payload |
@@ -207,9 +209,14 @@ second sync confirmed.
 | AC-04-044 | Acceptance tests pass | PASS | tests/acceptance/test_phase_04.py: 21 passed, 0 failed, 0 skipped |
 | AC-04-045 | No LLM imports | PASS | tests/acceptance/test_phase_04.py::test_ac_04_045_no_llm_imports PASS |
 
-AC summary: 44 PASS, 1 PARTIAL (AC-04-034), 0 SKIP, 0 FAIL.
+AC summary: 45 PASS, 0 PARTIAL, 0 SKIP, 0 FAIL.
+
+ST04-08 corrected AC-04-034 from PARTIAL to PASS (parent ordering fixed:
+context.py expand() now sorts by sequence_number ascending; stabilization
+commit 76cbc48).
 
 Phase 04 review outcome: exactly one consolidated Codex review (review.json).
 Review verdict: APPROVED. 7 findings: F04-01 (MAJOR — empty benchmark fixture,
-open), F04-02..F04-07 (MINOR — annotation/methodology quality, all open/known).
-0 blocking findings. 1 remediation attempt used: 0 of 3.
+resolved by ST04-09), F04-02..F04-07 (MINOR — annotation/methodology quality,
+all resolved by ST04 remediation). 0 blocking findings. 1 remediation attempt
+used: 1 of 3.
