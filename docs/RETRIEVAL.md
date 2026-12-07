@@ -43,7 +43,7 @@ python -m nrg_nexus.retrieval.cli validate
 
 Output:
 ```json
-{"generation_ok": true, "sparse_synced": true, "reconciliation_ok": true}
+{"generation_ok": true, "sparse_synced": true, "reconciliation_ok": true, "sparse_corpus_ok": true}
 ```
 
 ### Search (CLI)
@@ -209,6 +209,7 @@ Three checks:
 1. `generation_ok` — Phase 03 indexing_meta has an active generation.
 2. `sparse_synced` — sparse_meta.last_sync_generation_id equals the active generation.
 3. `reconciliation_ok` — Phase 03 reconciliation is clean.
+4. `sparse_corpus_ok` — the set of sparse document IDs exactly matches the set of active child chunk IDs for the current generation (set-identity check; commit 2211537).
 
 If any check fails, do not rely on retrieval results. Run the corrective
 command for the failing check:
@@ -381,6 +382,13 @@ Diagnostics: `dense_hits=30, sparse_hits=26, fused_candidates=10, warnings=[]`
 
 Fixture: 10 queries (9 single-relevant + 1 two-relevant). Max feasible
 macro-average Precision@5 = 0.22. All baselines reach Recall@5 = 1.00.
+
+**Precision@5 ceiling note:** Precision@5 = 0.22 is the theoretical maximum
+for this 10-query fixture. Each query has exactly 1 relevant chunk, giving a
+per-query maximum of 1/5 = 0.20. Query q-007 has 2 relevant chunks, giving
+2/5 = 0.40 for that query. The macro-averaged ceiling across all 10 queries is
+therefore (9 × 0.20 + 1 × 0.40) / 10 ≈ 0.22. All four baselines achieve this
+ceiling at K=5.
 
 | Variant | Params | Recall@1 | Recall@5 | Recall@10 | Precision@1 | Precision@5 | nDCG@1 | nDCG@5 | nDCG@10 | MRR |
 |---|---|---|---|---|---|---|---|---|---|---|

@@ -105,12 +105,13 @@ Kiro resolved a dependency typing blocker by pinning pydantic 2.10.3.
 ## Phase 04 — hybrid-retrieval (requirement-level)
 
 Acceptance criteria AC-04-001..AC-04-045 per the Phase 04 spec; coverage
-86.87% on `nrg_nexus.retrieval` (required ≥ 85%); 338 tests pass, 5 skipped,
-0 failed (stabilization; original delivery: 308 passed, 2 known pre-existing
-UTF-8 TD failures, 5 skipped). Local dataset: 32 child chunks
-indexed into sparse_index.sqlite3 (622 terms, avgdl=63.0625), idempotent
-second sync confirmed. Active generation after ST04-01 rebuild:
-`02a181be2105471ab0d77274f40dad5f`, fingerprint `7e048bbbc6f02b40`.
+87.34% on `nrg_nexus.retrieval` (required ≥ 85%); 342 tests pass, 5 skipped,
+0 failed (final acceptance commit 2211537; stabilization: 338 passed; original
+delivery: 308 passed, 2 known pre-existing UTF-8 TD failures, 5 skipped).
+Local dataset: 32 child chunks indexed into sparse_index.sqlite3 (622 terms,
+avgdl=63.0625), idempotent second sync confirmed. Active generation after
+ST04-01 rebuild: `02a181be2105471ab0d77274f40dad5f`, fingerprint
+`7e048bbbc6f02b40`. sparse_corpus_ok=true (fixed in commit 2211537).
 
 | Requirement | Title | Acceptance | Test evidence | Status |
 |---|---|---|---|---|
@@ -204,12 +205,12 @@ second sync confirmed. Active generation after ST04-01 rebuild:
 | AC-04-039 | content_sha256 roundtrip | PASS | registry adapter and integration tests |
 | AC-04-040 | Stage latency keys | PASS | tests/acceptance/test_phase_04.py::test_ac_04_040_stage_latencies_keys |
 | AC-04-041 | Report written, no raw embeddings | PASS | tests/integration/retrieval/test_lifecycle.py::test_report_file_created |
-| AC-04-042 | Health check validate | PASS | CLI validate: {generation_ok: true, sparse_synced: true, reconciliation_ok: true} |
-| AC-04-043 | Coverage ≥85% | PASS | 86.11% (required ≥85%); pytest --cov-fail-under=85 passed coverage gate |
+| AC-04-042 | Health check validate | PASS | CLI validate: {generation_ok: true, sparse_synced: true, reconciliation_ok: true, sparse_corpus_ok: true} (commit 2211537) |
+| AC-04-043 | Coverage ≥85% | PASS | 87.34% (required ≥85%); pytest --cov-fail-under=85 passed coverage gate |
 | AC-04-044 | Acceptance tests pass | PASS | tests/acceptance/test_phase_04.py: 21 passed, 0 failed, 0 skipped |
 | AC-04-045 | No LLM imports | PASS | tests/acceptance/test_phase_04.py::test_ac_04_045_no_llm_imports PASS |
 
-AC summary: 45 PASS, 0 PARTIAL, 0 SKIP, 0 FAIL.
+AC summary: 45 PASS, 0 PARTIAL, 0 SKIP, 0 FAIL. Final acceptance commit 2211537 (2026-12-07): sparse_corpus_ok=true confirmed, 342 tests passed, coverage 87.34%, all gates pass.
 
 ST04-08 corrected AC-04-034 from PARTIAL to PASS (parent ordering fixed:
 context.py expand() now sorts by sequence_number ascending; stabilization

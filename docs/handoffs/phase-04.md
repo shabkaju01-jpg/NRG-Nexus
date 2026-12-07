@@ -319,3 +319,65 @@ Pre-existing: sparse_corpus_ok=false in validate output — sparse corpus eligib
 ### Stabilization AC summary
 
 44 PASS (from original delivery), AC-04-034 updated to PASS (parent ordering fixed by ST04-08 — parents now returned by sequence_number ascending). All 12 ST04 items DONE. All quality gates pass (0 test failures, ruff clean, mypy clean, 86.87% coverage).
+
+---
+
+## Final Acceptance (commit 2211537, 2026-12-07)
+
+**Acceptance commit:** `2211537`
+**Acceptance date:** 2026-12-07
+**Final status:** ACCEPTED
+
+### Finding dispositions
+
+| Finding | Pre-acceptance state | Post-acceptance state | Fix |
+|---|---|---|---|
+| sparse_corpus_ok | false (stabilization verify-report.json) | true (commit 2211537) | synchronization.py stale-row detection checks meta key AND row-level generation_id; updates generation_id on unchanged chunks when either is stale; stale_row_count checked before early-return; service.py validate() uses set-identity check (dense_active_ids == sparse_ids); sparse registry adds get_child_chunk_ids_for_generation() |
+| CLI validate exit on failure | exit 0 even when boolean field false | exit 3 when any boolean field is false | cli.py cmd_validate() now exits nonzero (3) when any boolean field is False |
+| filelock advisories | 4.2.4, advisories open (TD-010/TD-013) | 4.3.3, 0 advisories | Upgraded and pinned in pyproject.toml |
+| setuptools advisories | 78.1.0, advisories open (TD-010/TD-014) | 84.2.1, 0 advisories | Upgraded and pinned in pyproject.toml |
+| chromadb PYSEC-2026-311+3813+3814+3815 | 5 advisories, no fix available | PERMITTED_EXCEPTION | No fix available; trust_remote_code=False enforced; local-only deployment; documented in TD-012 |
+
+### Verified gate results
+
+| Gate | Command | Exit | Result |
+|---|---|---|---|
+| validate_starter | python scripts/validate_starter.py | 0 | PASS |
+| validate_data | python scripts/validate_data.py | 0 | PASS |
+| Full regression | python -m pytest tests -q | 0 | 342 passed, 5 skipped, 0 failed |
+| Coverage | python -m pytest --cov=nrg_nexus.retrieval --cov-fail-under=85 | 0 | 87.34% ≥ 85% |
+| ruff | python -m ruff check src tests | 0 | 0 violations |
+| mypy | python -m mypy src | 0 | 0 errors (80 source files) |
+| git diff --check | git diff --check | 0 | PASS |
+| pip_audit | python -m pip_audit | 1 | 5 advisories chromadb only → PERMITTED_EXCEPTION; filelock 4.3.3 cleared; setuptools 84.2.1 cleared |
+| cli validate | python -m nrg_nexus.retrieval.cli validate | 0 | {"generation_ok":true,"sparse_synced":true,"reconciliation_ok":true,"sparse_corpus_ok":true} |
+| cli sync (re-run) | python -m nrg_nexus.retrieval.cli sync | 0 | {"documents_added":0,"documents_removed":0,"documents_updated":32,"generation_id":"02a181be2105471ab0d77274f40dad5f","status":"completed"} |
+| cli search Cedar Solar | python -m nrg_nexus.retrieval.cli search "What is the installed capacity of Cedar Solar?" | 0 | evidence returned, source SOL, 150 MW |
+
+### Benchmark results (final acceptance)
+
+Fixture: 10 queries (9 single-relevant + 1 two-relevant).
+Precision@5 = 0.22 is the theoretical maximum (ceiling = 1/5 = 0.20 for single-relevant; q-007 has 2 relevant chunks giving 2/5 = 0.40; macro-avg max ≈ 0.22).
+
+| Variant | Recall@1 | Recall@3 | Recall@5 | Recall@10 | Precision@1 | Precision@3 | Precision@5 | Precision@10 | nDCG@1 | nDCG@3 | nDCG@5 | nDCG@10 | MRR |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| B04-01 Dense only | 0.65 | 0.90 | 1.00 | 1.00 | 0.700 | 0.333 | 0.220 | 0.110 | 0.700 | 0.826 | 0.869 | 0.869 | 0.825 |
+| B04-02 Sparse only | 0.70 | 0.90 | 1.00 | 1.00 | 0.750 | 0.333 | 0.220 | 0.110 | 0.750 | 0.826 | 0.869 | 0.869 | 0.875 |
+| B04-03 Hybrid | 0.65 | 0.90 | 1.00 | 1.00 | 0.700 | 0.333 | 0.220 | 0.110 | 0.700 | 0.826 | 0.869 | 0.869 | 0.825 |
+| B04-04 Hybrid+parent | 0.65 | 0.90 | 1.00 | 1.00 | 0.700 | 0.333 | 0.220 | 0.110 | 0.700 | 0.826 | 0.869 | 0.869 | 0.825 |
+
+### Dependency audit disposition
+
+| Package | Version | Advisories | Disposition |
+|---|---|---|---|
+| chromadb | 1.5.9 | 5 (PYSEC-2026-311×2, PYSEC-2026-3813, PYSEC-2026-3814, PYSEC-2026-3815) | PERMITTED_EXCEPTION — no fix available, trust_remote_code=False, local-only deployment; recorded as TD-012 |
+| filelock | 4.3.3 | 0 | CLEARED — upgraded from 4.2.4; pinned in pyproject.toml; TD-013 resolved |
+| setuptools | 84.2.1 | 0 | CLEARED — upgraded from 78.1.0; pinned in pyproject.toml; TD-014 resolved |
+
+### AC-04-042 final evidence
+
+```json
+{"generation_ok": true, "sparse_synced": true, "reconciliation_ok": true, "sparse_corpus_ok": true}
+```
+
+Commit 2211537 also adds test_sync.py tests for set-identity check, generation propagation, and CLI exit code, increasing the passing test count from 338 to 342.
