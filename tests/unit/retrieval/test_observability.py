@@ -72,7 +72,10 @@ def test_report_has_required_keys(tmp_path: Path):
     observer.record(response)
     data = json.loads((tmp_path / "reports" / "run-002.json").read_text())
     assert "run_id" in data
-    assert "query" in data
+    # ST04-10: query text is NOT persisted — "query" key removed for privacy
+    assert "query" not in data
+    assert "query_original" not in data
+    assert "query_normalized" not in data
     assert "dense_hits" in data
     assert "sparse_hits" in data
     assert "stage_latencies_ms" in data

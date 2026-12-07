@@ -5,7 +5,9 @@ r=Path(__file__).resolve().parents[1]
 def require(v,msg):
  if not v: raise ValueError(msg)
 for p in r.rglob('*.json'): json.loads(p.read_text(encoding='utf-8'))
-for p in r.rglob('*.py'): ast.parse(p.read_text(encoding='utf-8'),filename=str(p))
+for p in r.rglob('*.py'):
+ if any(part in {'.venv', 'venv', '__pycache__'} for part in p.parts): continue
+ ast.parse(p.read_text(encoding='utf-8'),filename=str(p))
 for p in r.rglob('*.yml'): yaml.safe_load(p.read_text(encoding='utf-8'))
 for p in (r/'engineering/schemas').glob('*.json'): jsonschema.Draft202012Validator.check_schema(json.loads(p.read_text()))
 for folder,count in [('.kiro/steering',25),('engineering/skills',38),('engineering/hooks',15)]:

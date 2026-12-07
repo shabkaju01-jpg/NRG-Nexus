@@ -111,6 +111,7 @@ class IngestionRegistryReader:
     """Thin wrapper reusing Phase 03 IngestionRegistryAdapter."""
 
     def __init__(self, db_path: Path) -> None:
+        self._db_path = db_path
         self._adapter = IngestionRegistryAdapter(db_path)
 
     def get_current_version(self, document_id: str) -> dict[str, Any] | None:
