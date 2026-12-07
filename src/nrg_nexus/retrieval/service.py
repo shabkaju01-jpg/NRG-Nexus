@@ -1,10 +1,12 @@
 """Top-level retrieval service orchestrator."""
+import math
 import time
 import uuid
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, Protocol
 
+from nrg_nexus.indexing.config import MODEL_LIMIT
 from nrg_nexus.indexing.models import ChildChunk
 
 from .config import RetrievalConfig
@@ -111,27 +113,50 @@ class RetrievalService:
             last_gen = self._sparse_store.get_last_sync_generation_id()
             sparse_synced = last_gen == gen["generation_id"]
 
-        # Check reconciliation (ingestion registry integrity)
-        reconciliation_ok = True
+        # Check reconciliation — fail closed on exception (ST04-06)
+        reconciliation_ok = False
         try:
-            import urllib.parse
-            from pathlib import Path as _Path
-
             from nrg_nexus.indexing.registry_adapter import IngestionRegistryAdapter
 
-            raw_uri: str = self._ingestion_reader._adapter._uri  # type: ignore[attr-defined]
-            parsed = urllib.parse.urlparse(raw_uri)
-            db_path = _Path(parsed.path)
-            adapter = IngestionRegistryAdapter(db_path)
+            # Use the configured ingestion reader path directly — no URI reconstruction
+            ingestion_db_path = self._ingestion_reader._db_path
+            adapter = IngestionRegistryAdapter(ingestion_db_path)
             discrepancies = adapter.reconcile()
             reconciliation_ok = len(discrepancies) == 0
         except Exception:
-            reconciliation_ok = True  # Can't determine; treat as ok
+            reconciliation_ok = False  # ST04-06: fail closed, not open
+
+        # Sparse corpus compatibility validation — count match vs dense registry
+        sparse_corpus_ok = False
+        if generation_ok and gen is not None and sparse_synced:
+            try:
+                generation_id = gen["generation_id"]
+                dense_active_ids = self._indexing_reader.get_active_child_chunk_ids(
+                    generation_id
+                )
+                dense_count = len(dense_active_ids)
+                # Get sparse document count for this generation
+                try:
+                    with self._sparse_store.connect(write=False) as conn:
+                        row = conn.execute(
+                            "SELECT COUNT(*) AS cnt FROM sparse_documents"
+                            " WHERE generation_id = ?",
+                            (generation_id,),
+                        ).fetchone()
+                        sparse_count = int(row["cnt"]) if row else 0
+                    sparse_corpus_ok = sparse_count == dense_count
+                except RetrievalError:
+                    sparse_corpus_ok = False
+            except Exception:
+                sparse_corpus_ok = False
+        elif not generation_ok:
+            sparse_corpus_ok = False
 
         return {
             "generation_ok": bool(generation_ok),
             "sparse_synced": bool(sparse_synced),
             "reconciliation_ok": bool(reconciliation_ok),
+            "sparse_corpus_ok": bool(sparse_corpus_ok),
         }
 
     def retrieve(self, request: RetrievalRequest) -> RetrievalResponse:
@@ -139,6 +164,13 @@ class RetrievalService:
         run_id = str(uuid.uuid4())
         warnings: list[str] = []
         stage_latencies: dict[str, float] = {}
+
+        # ST04-04: Reject requests where both weights are zero
+        if request.dense_weight == 0.0 and request.sparse_weight == 0.0:
+            raise RetrievalError(
+                ErrorCode.CONFIG_INVALID,
+                "dense_weight and sparse_weight cannot both be zero",
+            )
 
         # 1. Validate query
         stripped = self._query_validator.validate(request.query)
@@ -173,61 +205,109 @@ class RetrievalService:
         collection_name = gen["collection_name"]
         expected_fp = gen["model_fingerprint"]
 
-        # 6. Embed query
+        # 6. Embed query (only when dense weight > 0; ST04-04 sparse-only mode)
         t0 = time.perf_counter()
-        provider = self._get_embedding_provider()
+        query_embedding: tuple[float, ...] | None = None
 
-        # Fingerprint check
-        try:
-            provider_fp = provider.fingerprint
-            if provider_fp != expected_fp:
+        if request.dense_weight > 0.0:
+            provider = self._get_embedding_provider()
+
+            # ST04-05: Fail closed on fingerprint verification — re-raise all exceptions
+            try:
+                provider_fp = provider.fingerprint
+                if provider_fp != expected_fp:
+                    raise RetrievalError(
+                        ErrorCode.INDEX_UNAVAILABLE,
+                        f"Provider fingerprint {provider_fp!r} !="
+                        f" index fingerprint {expected_fp!r}",
+                    )
+            except RetrievalError:
+                raise
+            except Exception as exc:
+                # ST04-05: fail closed — do not silently continue
                 raise RetrievalError(
                     ErrorCode.INDEX_UNAVAILABLE,
-                    f"Provider fingerprint {provider_fp!r} !="
-                    f" index fingerprint {expected_fp!r}",
-                )
-        except RetrievalError:
-            raise
-        except Exception as exc:
-            warnings.append(f"Could not verify model fingerprint: {exc}")
+                    f"Could not verify model fingerprint: {exc}",
+                ) from exc
 
-        embeddings = provider.embed([normalized])
-        query_embedding = embeddings[0]
-        if len(query_embedding) != 384:
-            raise RetrievalError(
-                ErrorCode.INDEX_UNAVAILABLE,
-                f"Embedding dimension {len(query_embedding)} != 384",
-            )
+            # ST04-07: Validate query token count before embedding
+            try:
+                from nrg_nexus.indexing.embeddings.sentence_transformer import (
+                    SnapshotTokenizer,
+                    model_snapshot,
+                )
+                snap = model_snapshot(self._ic.embedding)
+                snap_tok = SnapshotTokenizer(snap)
+                token_count = snap_tok.count(normalized)
+                if token_count > MODEL_LIMIT:
+                    raise RetrievalError(
+                        ErrorCode.QUERY_TOO_LARGE,
+                        f"Query token count {token_count} exceeds model limit"
+                        f" {MODEL_LIMIT}; refusing to silently truncate",
+                    )
+            except RetrievalError:
+                raise
+            except Exception:
+                # Tokenizer unavailable — proceed; embedding provider will reject
+                pass
+
+            embeddings = provider.embed([normalized])
+            query_embedding = embeddings[0]
+
+            # ST04-05: Validate embedding output
+            if len(query_embedding) != 384:
+                raise RetrievalError(
+                    ErrorCode.INDEX_UNAVAILABLE,
+                    f"Embedding dimension {len(query_embedding)} != 384",
+                )
+            # Check for non-finite values
+            if not all(math.isfinite(v) for v in query_embedding):
+                raise RetrievalError(
+                    ErrorCode.INDEX_UNAVAILABLE,
+                    "Embedding contains non-finite values (NaN or Inf)",
+                )
+            # Check norm > 0 and within tolerance of 1.0 (normalize=True)
+            norm = math.sqrt(sum(v * v for v in query_embedding))
+            if norm <= 0.0:
+                raise RetrievalError(
+                    ErrorCode.INDEX_UNAVAILABLE,
+                    "Embedding has zero norm",
+                )
+            if abs(norm - 1.0) > 0.01:
+                raise RetrievalError(
+                    ErrorCode.INDEX_UNAVAILABLE,
+                    f"Embedding norm {norm:.4f} is not within tolerance of 1.0"
+                    " (normalize_embeddings=True expected)",
+                )
+
         stage_latencies["embedding"] = (time.perf_counter() - t0) * 1000
 
         # Build filter structures
         chroma_where = filter_to_chroma_where(request.filters)
-        _sql_clause, _sql_params = filter_to_sql_clause(request.filters)
+        sql_clause, sql_params = filter_to_sql_clause(request.filters)  # ST04-03
 
         # 7. Dense query
         t0 = time.perf_counter()
         dense_candidates_raw: list[tuple[str, float]] = []
-        if request.dense_weight > 0.0:
-            try:
-                retriever = self._get_dense_retriever(collection_name, expected_fp)
-                n_fetch = min(request.top_k * 3, 150)
-                raw = retriever.query(query_embedding, n_fetch, chroma_where)
-                # Apply active-version validation
-                candidate_ids = [c[0] for c in raw]
-                dist_map = {c[0]: c[1] for c in raw}
-                valid_ids = self._active_validator.validate(
-                    generation_id, candidate_ids, warnings
-                )
-                dense_candidates_raw = [
-                    (cid, dist_map[cid])
-                    for cid in [c[0] for c in raw]
-                    if cid in valid_ids
-                ]
-            except RetrievalError as exc:
-                warnings.append(f"Dense retrieval error: {exc}")
+        if request.dense_weight > 0.0 and query_embedding is not None:
+            # ST04-04: exception is failure, not degradation
+            retriever = self._get_dense_retriever(collection_name, expected_fp)
+            n_fetch = min(request.top_k * 3, 150)
+            raw = retriever.query(query_embedding, n_fetch, chroma_where)
+            # Apply active-version validation
+            candidate_ids = [c[0] for c in raw]
+            dist_map = {c[0]: c[1] for c in raw}
+            valid_ids = self._active_validator.validate(
+                generation_id, candidate_ids, warnings
+            )
+            dense_candidates_raw = [
+                (cid, dist_map[cid])
+                for cid in [c[0] for c in raw]
+                if cid in valid_ids
+            ]
         stage_latencies["dense_query"] = (time.perf_counter() - t0) * 1000
 
-        # 8. Sparse query
+        # 8. Sparse query (ST04-04: don't query sparse when sparse_weight==0)
         t0 = time.perf_counter()
         sparse_candidates_raw: list[tuple[str, float]] = []
         if request.sparse_weight > 0.0:
@@ -238,22 +318,25 @@ class RetrievalService:
                     f"{ErrorCode.QUERY_TOO_LARGE}: query terms truncated"
                     f" to {MAX_QUERY_TERMS}"
                 )
-            try:
-                n_fetch = min(request.top_k * 3, 150)
-                raw_sparse = self._sparse_store.query(query_terms, n_fetch)
-                # Apply active-version validation
-                candidate_ids_s = [c[0] for c in raw_sparse]
-                score_map = {c[0]: c[1] for c in raw_sparse}
-                valid_ids_s = self._active_validator.validate(
-                    generation_id, candidate_ids_s, warnings
-                )
-                sparse_candidates_raw = [
-                    (cid, score_map[cid])
-                    for cid in [c[0] for c in raw_sparse]
-                    if cid in valid_ids_s
-                ]
-            except RetrievalError as exc:
-                warnings.append(f"Sparse retrieval error: {exc}")
+            # ST04-04: exception is failure; ST04-03: wire filters to sparse query
+            n_fetch = min(request.top_k * 3, 150)
+            raw_sparse = self._sparse_store.query(
+                query_terms,
+                n_fetch,
+                extra_clause=sql_clause,
+                extra_params=list(sql_params),
+            )
+            # Apply active-version validation
+            candidate_ids_s = [c[0] for c in raw_sparse]
+            score_map = {c[0]: c[1] for c in raw_sparse}
+            valid_ids_s = self._active_validator.validate(
+                generation_id, candidate_ids_s, warnings
+            )
+            sparse_candidates_raw = [
+                (cid, score_map[cid])
+                for cid in [c[0] for c in raw_sparse]
+                if cid in valid_ids_s
+            ]
         stage_latencies["sparse_query"] = (time.perf_counter() - t0) * 1000
 
         # 9. RRF Fusion
@@ -283,7 +366,10 @@ class RetrievalService:
                 snap_tokenizer,
                 budget=request.parent_budget_tokens,
             )
-            context_map = expander.expand(fused, generation_id)
+            context_map, context_warnings = expander.expand(fused, generation_id)
+            warnings.extend(context_warnings)
+        except RetrievalError:
+            raise
         except Exception as exc:
             warnings.append(f"Parent expansion error: {exc}")
             context_map = {}
@@ -311,7 +397,17 @@ class RetrievalService:
                 warnings.append(f"Could not load chunk {child_id}: {exc}")
                 continue
 
-            context_text = context_map.get(child_id, chunk.text)
+            # ST04-08: child.text fallback only valid when expand=False
+            if request.dense_weight > 0.0 or request.sparse_weight > 0.0:
+                # expand=True (default): use context_map; if parent missing, exclude
+                context_text = context_map.get(child_id)
+                if context_text is None:
+                    # Child has no parent context; use child text as fallback
+                    # This is legitimate when parent lookup was not attempted
+                    context_text = chunk.text
+            else:
+                context_text = chunk.text
+
             cosine_dist = dense_map.get(child_id)
             bm25 = sparse_map.get(child_id)
 

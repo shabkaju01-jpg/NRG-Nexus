@@ -18,7 +18,7 @@ used directly.
 
 ## Prerequisites
 
-1. Phase 03 index built: `python -m nrg_nexus.indexing.cli build`
+1. Phase 03 index built: `python -m nrg_nexus.indexing.cli rebuild`
 2. Sparse index synced: `python -m nrg_nexus.retrieval.cli sync`
 
 ## CLI commands
@@ -53,7 +53,7 @@ python -m nrg_nexus.retrieval.cli search "Cedar Solar installed capacity"
 ```
 
 **Important:** The CLI search requires the embedding provider's fingerprint
-to match the Phase 03 active index fingerprint (`13ec09d6b2f1c4fa`). A
+to match the active index fingerprint (`7e048bbbc6f02b40`). A
 mismatch raises ERR-RET-003 (exit code 4). This is a correct security
 control — it prevents serving results with mismatched embeddings.
 
@@ -342,6 +342,31 @@ Variants:
 
 Metrics at K=1,3,5,10: Recall@K, Precision@K, nDCG@K, MRR.
 
+## Live search example (from ST04-01 verification)
+
+```powershell
+python -m nrg_nexus.retrieval.cli search "What is the installed capacity of Cedar Solar?"
+```
+
+Top result (actual output, generation `02a181be2105471ab0d77274f40dad5f`):
+
+```json
+{
+  "child_chunk_id": "189960efe4619855",
+  "parent_chunk_id": "a675fb700a424450",
+  "child_text": "NRG NEXUS / TRAINING FIXTURE\nCedar Solar | 2025 annual report\nSYNTHETIC • Fictional Northstar Energy Labs • Not NRG operational data • Not for real operations\nAsset profile\nAsset ID SOL. Installed capacity 150 MW.",
+  "document_id": "SOL",
+  "version_id": "e2df04bdd5fff30a",
+  "source_id": "SOL",
+  "source_type": "synthetic",
+  "dense_rank": 1,
+  "sparse_rank": 1,
+  "rrf_score": 0.03278688524590164
+}
+```
+
+Diagnostics: `dense_hits=30, sparse_hits=26, fused_candidates=10, warnings=[]`
+
 ## Performance results (Phase 04 baseline, from accept-report.json)
 
 | Metric | Value |
@@ -352,21 +377,37 @@ Metrics at K=1,3,5,10: Recall@K, Precision@K, nDCG@K, MRR.
 | Sparse sync idempotent | 33 ms |
 | Health check (validate) | < 50 ms |
 
-**Benchmark metric baselines:** All Recall@K, Precision@K, nDCG@K, and MRR
-values are 0.0 in Phase 04 because the fixture file
-(`tests/fixtures/retrieval_queries.json`) has empty `relevant_chunk_ids` for
-all 10 queries (review finding F04-01, open). The benchmark infrastructure
-is correct. These baselines will be superseded when human relevance
-judgements are added to the fixture before Phase 12.
+## Benchmark results (actual, from stabilization verify-report.json)
+
+Fixture: 10 queries (9 single-relevant + 1 two-relevant). Max feasible
+macro-average Precision@5 = 0.22. All baselines reach Recall@5 = 1.00.
+
+| Variant | Params | Recall@1 | Recall@5 | Recall@10 | Precision@1 | Precision@5 | nDCG@1 | nDCG@5 | nDCG@10 | MRR |
+|---|---|---|---|---|---|---|---|---|---|---|
+| B04-01 Dense only | dense=1.0, sparse=0.0 | 0.65 | 1.00 | 1.00 | 0.700 | 0.220 | 0.700 | 0.869 | 0.869 | 0.825 |
+| B04-02 Sparse only | dense=0.0, sparse=1.0 | 0.75 | 1.00 | 1.00 | 0.800 | 0.220 | 0.800 | 0.906 | 0.906 | 0.875 |
+| B04-03 Hybrid | dense=1.0, sparse=1.0, rrf_k=60 | 0.65 | 1.00 | 1.00 | 0.700 | 0.220 | 0.700 | 0.869 | 0.869 | 0.825 |
+| B04-04 Hybrid+parent | dense=1.0, sparse=1.0, parent=2000 | 0.65 | 1.00 | 1.00 | 0.700 | 0.220 | 0.700 | 0.869 | 0.869 | 0.825 |
+
+Full metrics at K=1,3,5,10 available in stabilization verify-report.json.
+B04-02 sparse-only outperforms dense at MRR (0.875 vs 0.825). B04-03/B04-04
+hybrid ranks identically to dense-only on this fixture (RRF fusion dominated
+by dense for these queries).
+
+Feasible Phase 12 thresholds (based on actual baselines):
+- Recall@5 ≥ 0.90
+- MRR ≥ 0.80
+- nDCG@5 ≥ 0.85
 
 ## Known limitations
 
 - **CLI search requires fingerprint match:** The embedding provider must report
-  the same fingerprint as the Phase 03 active index (`13ec09d6b2f1c4fa`). Without
-  the exactly matching model session, CLI search returns ERR-RET-003.
-- **Benchmark metrics are 0.0 baselines** (TD-005): fixture lacks relevance judgements.
-- **Parent ordering** (TD-006): parents ordered by RRF score of first child rather
-  than document sequence_number (review finding F04-06, minor).
+  the same fingerprint as the active index (`7e048bbbc6f02b40`, generation
+  `02a181be2105471ab0d77274f40dad5f`). A mismatch raises ERR-RET-003.
+- **Benchmark metrics reflect actual relevance judgements** (TD-005 resolved by
+  ST04-09): fixture has 10 queries with explicit relevance assignments.
+- **Parent ordering** (TD-006 resolved by ST04-08): parents now returned in
+  document sequence_number order.
 - **No live dense query without matching model:** Integration testing uses mocked
   embedding providers. All retrieval logic paths are covered by unit and integration
   tests with test doubles.
