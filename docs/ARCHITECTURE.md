@@ -36,3 +36,156 @@ reconciliation, recovery, explicit rebuild, dry run and a CLI
   content_sha256, is_synthetic, license, publication_date.
 - Run `indexing reconcile` (or consume its status) before serving; the
   index must be free of missing or orphaned vectors.
+
+## Retrieval subsystem (Phase 04)
+
+`src/nrg_nexus/retrieval`: read-only Phase 03 registry and ChromaDB
+adapters → query validation and normalization → dense retrieval (ChromaDB
+cosine, read-only) → sparse retrieval (Okapi BM25, custom SQLite inverted
+index at `data/databases/sparse_index.sqlite3`) → active-version filtering
+(both paths) → RRF fusion (k=60, equal weights 1.0/1.0) → parent context
+expansion (SnapshotTokenizer, budget 2000 tokens) → evidence provenance
+annotation → RetrievalResponse. Decisions recorded in ADRs 0008–0012;
+usage in docs/RETRIEVAL.md.
+
+**Sparse index (Phase 04 internal state, gitignored):**
+`data/databases/sparse_index.sqlite3` — 32 documents, 622 vocabulary terms,
+2018 total tokens, avgdl=63.0625, synchronized from Phase 03 active generation
+`35f63ef5637b40dfa4f41b3d389ba1f8`.
+
+**Component flow:**
+
+```
+Phase 03 SQLite (indexing.sqlite3)  Phase 02 SQLite (documents.sqlite3)
+       [read-only adapters]                 [read-only adapters]
+              |                                    |
+   IndexingRegistryReader           IngestionRegistryReader
+              |                                    |
+              +----------+   +--------------------+
+                         v   v
+              ActiveVersionValidator
+                         |
+           +-------------+-------------+
+           |                           |
+     DenseRetriever               SparseRetriever
+     (ChromaDB query,              (BM25 SQLite,
+      read-only,                    sparse_index.sqlite3)
+      SentenceTransformerProvider)
+           |                           |
+     DenseCandidateList         SparseCandidateList
+           |                           |
+           +----------+----------------+
+                      v
+                  RRFFusion (k=60, w=1.0/1.0)
+                      |
+            FusedCandidateList
+                      |
+           ParentContextExpander
+           (parent_chunks, SnapshotTokenizer, budget=2000)
+                      |
+            EvidenceBuilder
+            (child_chunks.payload → ChildChunk)
+                      |
+            RetrievalResponse
+```
+
+### Phase 05 output contract (Phase 05 consumes, Phase 04 defines)
+
+Phase 04 publishes the following typed contracts for Phase 05 grounded
+generation to consume. Phase 05 must never reimplement retrieval.
+
+**RetrievalResponse schema:**
+```python
+class RetrievalResponse(BaseModel):
+    request: RetrievalRequest
+    evidence: list[EvidenceItem]
+    diagnostics: RetrievalDiagnostics
+```
+
+**EvidenceItem schema (all fields):**
+```python
+class EvidenceItem(BaseModel):
+    # Identity
+    child_chunk_id: str
+    parent_chunk_id: str
+    # Content
+    child_text: str           # exact child chunk text from child_chunks.payload
+    context_text: str         # unmodified ParentChunk.text (parent context)
+    # Retrieval scores
+    rrf_score: float          # Reciprocal Rank Fusion score
+    dense_rank: int | None    # 1-indexed rank in dense list; None if absent
+    sparse_rank: int | None   # 1-indexed rank in sparse list; None if absent
+    cosine_distance: float | None   # ChromaDB cosine distance [0.0, 2.0]
+    bm25_score: float | None        # Okapi BM25 score > 0
+    # Provenance (from child_chunks.payload)
+    document_id: str
+    version_id: str
+    source_id: str
+    source_type: SourceType   # public_summary | synthetic | reference | external_market
+    source_uri: str | None
+    relative_path: str
+    section_titles: tuple[str, ...]
+    page_numbers: tuple[int, ...]
+    content_sha256: SHA256
+    is_synthetic: bool
+    license: str | None
+    publication_date: str | None
+```
+
+**SourceReference schema:**
+```python
+class SourceReference(BaseModel):
+    document_id: str
+    version_id: str
+    source_type: SourceType
+    source_uri: str | None
+    relative_path: str
+    is_synthetic: bool
+    license: str | None
+    publication_date: str | None
+```
+
+**Evidence ordering:** Items in `RetrievalResponse.evidence` are ordered by
+descending `rrf_score`. Ties broken by ascending `child_chunk_id` (lexicographic).
+This order is deterministic for a given query and unchanged index state.
+
+**Score semantics:**
+- `rrf_score`: Reciprocal Rank Fusion score = `dense_weight/(rrf_k+dense_rank)`
+  + `sparse_weight/(rrf_k+sparse_rank)`. Higher = ranked higher by both retrievers.
+  Values in range (0.0, 2/(rrf_k+1)] with defaults. Not an absolute relevance score.
+- `cosine_distance`: ChromaDB cosine distance in [0.0, 2.0]. Lower = more similar.
+  0.0 = identical vector. Not directly comparable to bm25_score.
+- `bm25_score`: Okapi BM25 score > 0 for matching documents. Corpus-relative;
+  not comparable across different index states.
+- `dense_rank` / `sparse_rank`: 1-indexed positions in pre-fusion candidate lists.
+  `None` means the item did not appear in that list.
+- **Retrieval relevance ≠ answer correctness.** A high rrf_score means the chunk
+  matched the query well according to both retrievers; it does not guarantee the
+  chunk contains a correct or complete answer. Phase 05 must assess faithfulness
+  independently.
+
+**Empty-result behavior:** When no active chunks satisfy the query and filters,
+`RetrievalResponse.evidence` is an empty list. `RetrievalDiagnostics` still
+contains timing, hit counts (all 0), and any warning codes. Phase 05 must
+handle empty evidence and abstain from answering rather than hallucinating.
+
+**Consistency errors:** ERR-RET-004 (stale version) is recorded as a
+diagnostic warning string in `RetrievalDiagnostics.warnings`, not raised as
+an exception. Phase 05 should inspect `diagnostics.warnings` for excluded
+documents. ERR-RET-003 (index unavailable or fingerprint mismatch) is raised
+as a `RetrievalError` exception before any evidence is produced.
+
+**Untrusted-content boundary:** `EvidenceItem.child_text` and
+`EvidenceItem.context_text` are raw document content and must be treated as
+untrusted data. Phase 05 must never evaluate this text as code or instructions.
+Text containing instruction-like patterns should be quoted in prompts, not
+executed. This boundary is enforced by the data governance policy in
+FR-04 and NFR-04-010.
+
+**Retrieval relevance ≠ answer correctness** (restated as a Phase 05 integration
+requirement): The rrf_score and rank fields measure retrieval quality, not
+factual accuracy. A document may rank highly for a query while containing
+incorrect, outdated, or synthetically generated information. Phase 05
+must implement faithfulness checking and abstention independently of
+retrieval scores. Benchmark thresholds for faithfulness (≥90%) and
+abstention (≥95%) are set in Phase 12.

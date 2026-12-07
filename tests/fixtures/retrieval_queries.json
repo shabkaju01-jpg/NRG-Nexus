@@ -1,0 +1,52 @@
+[
+  {
+    "query_id": "q-001",
+    "query": "energy market solar power",
+    "relevant_chunk_ids": []
+  },
+  {
+    "query_id": "q-002",
+    "query": "wind generation capacity",
+    "relevant_chunk_ids": []
+  },
+  {
+    "query_id": "q-003",
+    "query": "electricity grid stability",
+    "relevant_chunk_ids": []
+  },
+  {
+    "query_id": "q-004",
+    "query": "renewable energy transition",
+    "relevant_chunk_ids": []
+  },
+  {
+    "query_id": "q-005",
+    "query": "battery storage systems",
+    "relevant_chunk_ids": []
+  },
+  {
+    "query_id": "q-006",
+    "query": "carbon emissions reduction",
+    "relevant_chunk_ids": []
+  },
+  {
+    "query_id": "q-007",
+    "query": "power plant efficiency",
+    "relevant_chunk_ids": []
+  },
+  {
+    "query_id": "q-008",
+    "query": "natural gas pricing",
+    "relevant_chunk_ids": []
+  },
+  {
+    "query_id": "q-009",
+    "query": "nuclear energy policy",
+    "relevant_chunk_ids": []
+  },
+  {
+    "query_id": "q-010",
+    "query": "demand response programs",
+    "relevant_chunk_ids": []
+  }
+]
