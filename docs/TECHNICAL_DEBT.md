@@ -19,6 +19,10 @@ docs/OPERATIONS.md and scripts/quality_gate.py).
 | TD-010 | Pre-existing dependency vulnerabilities: chromadb 1.5.9 (4), filelock 4.2.4 (35), setuptools 78.1.0 (3) | Phase 04 pip_audit; all pre-existing Phase 03 | Security risk from upstream deps; 0 new Phase 04 vulnerabilities | Upgrade filelock to 4.3.0, setuptools to 78.1.1+ at next dependency maintenance window | open (ST04-11 audit: chromadb no fix available, local embedded PoC only; filelock single-user no shared sticky dirs; setuptools dev-only; documented exception in stabilization-codex-report.json) |
 | TD-011 | Embedding fingerprint mismatch: indexed fingerprint 13ec09d6b2f1c4fa ≠ runtime fingerprint 7e048bbbc6f02b40 | Phase 04 delivery environment (ERR-RET-003) | CLI search failed with ERR-RET-003; live retrieval blocked | Rebuild index in runtime environment using existing generation lifecycle | resolved (ST04-01: index rebuilt via rebuild CLI; new generation 02a181be2105471ab0d77274f40dad5f, fingerprint 7e048bbbc6f02b40; 32 vectors, 14 docs, reconciliation clean; live search confirmed; st04-01-evidence.json) |
 
+| TD-012 | chromadb 1.5.9 PYSEC-2026-311+3813+3814+3815: 5 advisories, no fix available | Phase 04 final acceptance pip_audit (2026-12-07) | Security risk in chromadb; trust_remote_code=False enforced; local-only embedded PoC deployment; no fix available as of 2026-12-07 | Upgrade chromadb when a fixed version becomes available; re-audit at next dependency maintenance window | open (PERMITTED_EXCEPTION — no fix available, trust_remote_code=False, local-only) |
+| TD-013 | filelock 4.2.4 advisories (35 advisories) cleared | Phase 04 final acceptance pip_audit (2026-12-07) | Previously open from TD-010 | Upgraded to filelock 4.3.3; 0 advisories as of 2026-12-07 | resolved (filelock now 4.3.3, 0 advisories; pinned in pyproject.toml) |
+| TD-014 | setuptools 78.1.0 advisories (3 advisories) cleared | Phase 04 final acceptance pip_audit (2026-12-07) | Previously open from TD-010 | Upgraded to setuptools 84.2.1; 0 advisories as of 2026-12-07 | resolved (setuptools now 84.2.1, 0 advisories; pinned in pyproject.toml) |
+
 Policy notes:
 
 - Ruff scope: `python -m ruff check src tests` is the approved gate; `scripts/`
@@ -33,4 +37,7 @@ Policy notes:
   TD-008 (mypy/ruff annotation quality) resolved by ST04 Codex remediation.
   TD-009 (fail-open reconciliation) resolved by ST04-06. TD-010 (dependency
   vulnerabilities) remains open — no blocking unmitigated CVEs for nrg_nexus code.
-- TD-011 introduced and resolved by ST04-01 (fingerprint mismatch / index rebuild).
+- TD-001..TD-003 inherited; TD-004 resolved; TD-005..TD-010 introduced in Phase 04; TD-011 introduced and resolved in Phase 04 stabilization.
+- TD-012 (chromadb PYSEC-2026-311+3813+3814+3815): introduced at Phase 04 final acceptance (2026-12-07); no fix available; PERMITTED_EXCEPTION documented in final-acceptance-report.json and phase-04.md Final Acceptance section.
+- TD-013 (filelock) resolved at Phase 04 final acceptance: upgraded to 4.3.3, 0 advisories, pinned in pyproject.toml.
+- TD-014 (setuptools) resolved at Phase 04 final acceptance: upgraded to 84.2.1, 0 advisories, pinned in pyproject.toml.

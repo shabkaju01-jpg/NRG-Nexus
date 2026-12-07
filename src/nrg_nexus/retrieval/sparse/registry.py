@@ -130,6 +130,19 @@ class SparseStore:
         except RetrievalError:
             return ""
 
+    def get_child_chunk_ids_for_generation(self, generation_id: str) -> set[str]:
+        """Return the set of child_chunk_ids stored for a given generation_id."""
+        try:
+            with self.connect(write=False) as conn:
+                rows = conn.execute(
+                    "SELECT child_chunk_id FROM sparse_documents"
+                    " WHERE generation_id = ?",
+                    (generation_id,),
+                ).fetchall()
+                return {row["child_chunk_id"] for row in rows}
+        except RetrievalError:
+            return set()
+
     def query(
         self,
         query_terms: list[str],

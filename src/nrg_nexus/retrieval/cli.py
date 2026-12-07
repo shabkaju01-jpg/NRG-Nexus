@@ -68,7 +68,7 @@ def cmd_validate(args: argparse.Namespace) -> int:
     service, _ = _make_service(args)
     health = service.validate()
     print(json.dumps(health, indent=2))
-    if not health.get("generation_ok") or not health.get("sparse_synced"):
+    if not all(v for v in health.values() if isinstance(v, bool)):
         return 3
     return 0
 

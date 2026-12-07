@@ -99,12 +99,31 @@ class SparseSyncService:
                 if not to_remove and not to_add_chunks:
                     conn.execute("ROLLBACK")
                     with self._sparse.connect(write=True) as conn2:
+                        # Check whether the existing rows already carry the
+                        # correct generation_id.  This covers two cases:
+                        #   (a) last_sync_generation_id != generation_id  (meta stale)
+                        #   (b) last_sync_generation_id == generation_id but row-level
+                        #       generation_id still points to the previous generation
+                        #       (can happen when a rebuild was run after the last sync).
+                        stale_rows = conn2.execute(
+                            "SELECT COUNT(*) AS cnt FROM sparse_documents"
+                            " WHERE generation_id != ?",
+                            (generation_id,),
+                        ).fetchone()
+                        stale_row_count = int(stale_rows["cnt"]) if stale_rows else 0
+
                         last_row = conn2.execute(
                             "SELECT value FROM sparse_meta"
                             " WHERE key = 'last_sync_generation_id'"
                         ).fetchone()
                         completed_at = datetime.now(UTC).isoformat()
-                        if last_row and last_row["value"] == generation_id:
+
+                        if (
+                            stale_row_count == 0
+                            and last_row
+                            and last_row["value"] == generation_id
+                        ):
+                            # Truly up to date — no changes needed.
                             conn2.execute(
                                 "UPDATE sparse_sync_runs"
                                 " SET completed_at=?, status='completed',"
@@ -116,9 +135,22 @@ class SparseSyncService:
                             return {
                                 "documents_added": 0,
                                 "documents_removed": 0,
+                                "documents_updated": 0,
                                 "generation_id": generation_id,
                                 "status": "completed",
                             }
+                        # Chunk IDs are unchanged but generation_id on rows is stale
+                        # (or meta key is stale).  Update both atomically.
+                        unchanged_chunk_ids = list(existing_ids.keys())
+                        docs_updated = 0
+                        if unchanged_chunk_ids:
+                            ph = ",".join("?" * len(unchanged_chunk_ids))
+                            conn2.execute(
+                                f"UPDATE sparse_documents SET generation_id = ?"
+                                f" WHERE child_chunk_id IN ({ph})",
+                                [generation_id, *unchanged_chunk_ids],
+                            )
+                            docs_updated = len(unchanged_chunk_ids)
                         conn2.execute(
                             "UPDATE sparse_meta SET value=?"
                             " WHERE key='last_sync_generation_id'",
@@ -135,6 +167,7 @@ class SparseSyncService:
                     return {
                         "documents_added": 0,
                         "documents_removed": 0,
+                        "documents_updated": docs_updated,
                         "generation_id": generation_id,
                         "status": "completed",
                     }
@@ -230,6 +263,7 @@ class SparseSyncService:
             return {
                 "documents_added": docs_added,
                 "documents_removed": docs_removed,
+                "documents_updated": 0,
                 "generation_id": generation_id,
                 "status": "completed",
             }

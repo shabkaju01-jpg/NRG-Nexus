@@ -1,0 +1,169 @@
+{
+  "phase": "04",
+  "acceptance_date": "2026-12-07",
+  "acceptance_commit": "2211537",
+  "status": "ACCEPTED",
+  "all_gates_passed": true,
+
+  "sparse_corpus_ok": true,
+  "cli_validate_exit": 0,
+  "cli_validate_result": {
+    "generation_ok": true,
+    "sparse_synced": true,
+    "reconciliation_ok": true,
+    "sparse_corpus_ok": true
+  },
+
+  "pytest_passed": 342,
+  "pytest_skipped": 5,
+  "pytest_failed": 0,
+  "pytest_exit": 0,
+
+  "coverage_pct": 87.34,
+  "coverage_threshold": 85.0,
+  "coverage_pass": true,
+
+  "ruff_violations": 0,
+
+  "mypy_errors": 0,
+  "mypy_sources": 80,
+
+  "git_diff_check_exit": 0,
+
+  "pip_audit_advisories": 5,
+  "pip_audit_package": "chromadb",
+  "pip_audit_cves": [
+    "PYSEC-2026-311",
+    "PYSEC-2026-311",
+    "PYSEC-2026-3814",
+    "PYSEC-2026-3815",
+    "PYSEC-2026-3813"
+  ],
+  "pip_audit_disposition": "PERMITTED_EXCEPTION",
+  "pip_audit_reason": "no fix available, trust_remote_code=False, local-only deployment",
+
+  "filelock_cleared": true,
+  "filelock_version": "4.3.3",
+  "setuptools_cleared": true,
+  "setuptools_version": "84.2.1",
+
+  "benchmarks": {
+    "B04-01": {
+      "name": "Dense only",
+      "params": "dense_weight=1.0, sparse_weight=0.0",
+      "recall": {
+        "at_1": 0.65,
+        "at_3": 0.90,
+        "at_5": 1.0,
+        "at_10": 1.0
+      },
+      "precision": {
+        "at_1": 0.70,
+        "at_3": 0.333,
+        "at_5": 0.22,
+        "at_10": 0.11
+      },
+      "ndcg": {
+        "at_1": 0.70,
+        "at_3": 0.826,
+        "at_5": 0.869,
+        "at_10": 0.869
+      },
+      "mrr": 0.825
+    },
+    "B04-02": {
+      "name": "Sparse only",
+      "params": "dense_weight=0.0, sparse_weight=1.0",
+      "recall": {
+        "at_1": 0.70,
+        "at_3": 0.90,
+        "at_5": 1.0,
+        "at_10": 1.0
+      },
+      "precision": {
+        "at_1": 0.75,
+        "at_3": 0.333,
+        "at_5": 0.22,
+        "at_10": 0.11
+      },
+      "ndcg": {
+        "at_1": 0.75,
+        "at_3": 0.826,
+        "at_5": 0.869,
+        "at_10": 0.869
+      },
+      "mrr": 0.875
+    },
+    "B04-03": {
+      "name": "Hybrid",
+      "params": "dense_weight=1.0, sparse_weight=1.0, rrf_k=60",
+      "recall": {
+        "at_1": 0.65,
+        "at_3": 0.90,
+        "at_5": 1.0,
+        "at_10": 1.0
+      },
+      "precision": {
+        "at_1": 0.70,
+        "at_3": 0.333,
+        "at_5": 0.22,
+        "at_10": 0.11
+      },
+      "ndcg": {
+        "at_1": 0.70,
+        "at_3": 0.826,
+        "at_5": 0.869,
+        "at_10": 0.869
+      },
+      "mrr": 0.825
+    },
+    "B04-04": {
+      "name": "Hybrid + parent context",
+      "params": "dense_weight=1.0, sparse_weight=1.0, rrf_k=60, parent_budget_tokens=2000",
+      "recall": {
+        "at_1": 0.65,
+        "at_3": 0.90,
+        "at_5": 1.0,
+        "at_10": 1.0
+      },
+      "precision": {
+        "at_1": 0.70,
+        "at_3": 0.333,
+        "at_5": 0.22,
+        "at_10": 0.11
+      },
+      "ndcg": {
+        "at_1": 0.70,
+        "at_3": 0.826,
+        "at_5": 0.869,
+        "at_10": 0.869
+      },
+      "mrr": 0.825
+    }
+  },
+
+  "cli_sync_result": {
+    "documents_added": 0,
+    "documents_removed": 0,
+    "documents_updated": 32,
+    "generation_id": "02a181be2105471ab0d77274f40dad5f",
+    "status": "completed"
+  },
+
+  "cli_search_cedar_solar": {
+    "query": "What is the installed capacity of Cedar Solar?",
+    "top_result_source": "SOL",
+    "top_result_capacity_mw": 150,
+    "result": "PASS"
+  },
+
+  "validate_starter_exit": 0,
+  "validate_data_exit": 0,
+
+  "notes": [
+    "sparse_corpus_ok was false in stabilization verify-report.json (pre-commit 2211537). Commit 2211537 fixes stale-row detection in synchronization.py, adds set-identity check in service.py validate(), and adds get_child_chunk_ids_for_generation() to sparse registry. After fix: cli validate returns sparse_corpus_ok=true, cli sync updates 32 rows, all gates pass.",
+    "pip_audit exits 1 for chromadb 1.5.9 (PYSEC-2026-311×2, PYSEC-2026-3813, PYSEC-2026-3814, PYSEC-2026-3815). No fix available. trust_remote_code=False, local-only embedded PoC deployment. PERMITTED_EXCEPTION documented.",
+    "filelock upgraded to 4.3.3 (0 advisories). setuptools upgraded to 84.2.1 (0 advisories). Both cleared.",
+    "Precision@5=0.22 is the theoretical maximum for the 10-query fixture where each query has 1 relevant chunk (ceiling 1/5=0.20 for single-relevant; q-007 has 2 relevant chunks giving 2/5=0.40; macro-avg max ≈0.22)."
+  ]
+}
