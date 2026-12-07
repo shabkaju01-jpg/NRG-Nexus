@@ -1,52 +1,102 @@
 [
   {
     "query_id": "q-001",
-    "query": "energy market solar power",
-    "relevant_chunk_ids": []
+    "query": "What is the installed capacity of Cedar Solar?",
+    "task_category": "synthetic_plant_report",
+    "source_scope": ["SOL"],
+    "relevant_chunk_ids": ["189960efe4619855"],
+    "relevant_document_ids": ["SOL"],
+    "split": "dev",
+    "notes": "Cedar Solar (SOL) chunk contains 'Installed capacity 150 MW' verbatim."
   },
   {
     "query_id": "q-002",
-    "query": "wind generation capacity",
-    "relevant_chunk_ids": []
+    "query": "What are the NRG company brands?",
+    "task_category": "corporate_overview",
+    "source_scope": ["NRG02"],
+    "relevant_chunk_ids": ["ffed21ca620746fb"],
+    "relevant_document_ids": ["NRG02"],
+    "split": "dev",
+    "notes": "NRG brands chunk (NRG02) lists Reliant, Direct Energy, Green Mountain Energy, Vivint."
   },
   {
     "query_id": "q-003",
-    "query": "electricity grid stability",
-    "relevant_chunk_ids": []
+    "query": "What was Harbor Wind net generation in 2025?",
+    "task_category": "synthetic_plant_report",
+    "source_scope": ["WND"],
+    "relevant_chunk_ids": ["7f7c962c4f117c63"],
+    "relevant_document_ids": ["WND"],
+    "split": "dev",
+    "notes": "Harbor Wind (WND) chunk contains net generation 302,000 MWh and monthly breakdown."
   },
   {
     "query_id": "q-004",
-    "query": "renewable energy transition",
-    "relevant_chunk_ids": []
+    "query": "What is the capacity factor of Mesa Gas plant?",
+    "task_category": "synthetic_plant_report",
+    "source_scope": ["GAS"],
+    "relevant_chunk_ids": ["d6000f77d66ab3f0"],
+    "relevant_document_ids": ["GAS"],
+    "split": "dev",
+    "notes": "Mesa Gas (GAS) chunk contains 'Capacity factor 53.84%'."
   },
   {
     "query_id": "q-005",
-    "query": "battery storage systems",
-    "relevant_chunk_ids": []
+    "query": "What is the definition of capacity factor?",
+    "task_category": "reference_glossary",
+    "source_scope": ["GLOSS"],
+    "relevant_chunk_ids": ["6e6840565b035008"],
+    "relevant_document_ids": ["GLOSS"],
+    "split": "dev",
+    "notes": "Glossary chunk defines capacity factor as 'actual energy divided by capacity times period hours'."
   },
   {
     "query_id": "q-006",
-    "query": "carbon emissions reduction",
-    "relevant_chunk_ids": []
+    "query": "Describe the incident on Cedar Solar asset INC01",
+    "task_category": "synthetic_incident_report",
+    "source_scope": ["INC01"],
+    "relevant_chunk_ids": ["485e38683d7298dd"],
+    "relevant_document_ids": ["INC01"],
+    "split": "held-out",
+    "notes": "INC01 chunk describes telemetry interruption on asset SOL (Cedar Solar) on 2025-04-15."
   },
   {
     "query_id": "q-007",
-    "query": "power plant efficiency",
-    "relevant_chunk_ids": []
+    "query": "What safety escalation procedure applies to unresolved hazards?",
+    "task_category": "synthetic_safety_document",
+    "source_scope": ["SAFE", "SOP"],
+    "relevant_chunk_ids": ["6fabb338fced8ddf", "2f30f29d2513eb64"],
+    "relevant_document_ids": ["SAFE", "SOP"],
+    "split": "held-out",
+    "notes": "Safety policy chunk and SOP escalation chunk both address unresolved hazard escalation to Safety Office."
   },
   {
     "query_id": "q-008",
-    "query": "natural gas pricing",
-    "relevant_chunk_ids": []
+    "query": "What assets do the plant operating procedures apply to?",
+    "task_category": "synthetic_sop",
+    "source_scope": ["SOP"],
+    "relevant_chunk_ids": ["f039ba2b6ec206a4"],
+    "relevant_document_ids": ["SOP"],
+    "split": "held-out",
+    "notes": "SOP scope chunk states 'Applies to SOL, WND and GAS training assets'."
   },
   {
     "query_id": "q-009",
-    "query": "nuclear energy policy",
-    "relevant_chunk_ids": []
+    "query": "What is the NRG company overview and where is it headquartered?",
+    "task_category": "corporate_overview",
+    "source_scope": ["NRG01"],
+    "relevant_chunk_ids": ["f0e181d8dad23a93"],
+    "relevant_document_ids": ["NRG01"],
+    "split": "held-out",
+    "notes": "NRG01 chunk contains company overview including headquarters Houston, Texas and founding year 1989."
   },
   {
     "query_id": "q-010",
-    "query": "demand response programs",
-    "relevant_chunk_ids": []
+    "query": "What are the electricity availability data columns in the Canadian dataset?",
+    "task_category": "external_market_documentation",
+    "source_scope": ["CA_DATA_DICTIONARY"],
+    "relevant_chunk_ids": ["f4c2d6c04d93ddcd"],
+    "relevant_document_ids": ["CA_DATA_DICTIONARY"],
+    "split": "held-out",
+    "notes": "availability_panel.csv dictionary chunk describes generation_mwh, receipts_mwh, deliveries_mwh, availability_mwh columns."
   }
 ]
