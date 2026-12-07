@@ -388,15 +388,21 @@ class RetrievalService:
                 warnings.append(f"Could not load chunk {child_id}: {exc}")
                 continue
 
-            # ST04-08: child.text fallback only valid when expand=False
-            if request.dense_weight > 0.0 or request.sparse_weight > 0.0:
-                # expand=True (default): use context_map; if parent missing, exclude
+            # TD-020: When parent_budget_tokens > 0, expansion was requested.
+            # If child_id is absent from context_map, exclude the evidence item
+            # and add a warning — do not silently substitute chunk.text as parent context.
+            # When parent_budget_tokens == 0, context_map is empty and chunk.text is correct.
+            if request.parent_budget_tokens > 0:
+                # expand=True: parent expansion was requested
                 context_text = context_map.get(child_id)
                 if context_text is None:
-                    # Child has no parent context; use child text as fallback
-                    # This is legitimate when parent lookup was not attempted
-                    context_text = chunk.text
+                    warnings.append(
+                        f"TD-020: child {child_id!r} excluded: no parent context"
+                        f" in context_map (parent expansion requested)"
+                    )
+                    continue
             else:
+                # expand=False (parent_budget_tokens=0): use child text directly
                 context_text = chunk.text
 
             cosine_dist = dense_map.get(child_id)
