@@ -9,7 +9,7 @@ Codex report under `.state/NN/codex-to-kiro.json` (preserved, never rewritten).
 | FR-01 | FR-01-AC1 | tests/test_phase_01.py | implemented |
 | FR-02 | FR-02-AC1 | tests/test_phase_02.py | implemented |
 | FR-03 | FR-03-AC1 | tests/test_phase_03.py | implemented |
-| FR-04 | FR-04-AC1 | tests/test_phase_04.py | delivered |
+| FR-04 | FR-04-AC1 | tests/test_phase_04.py | integrated |
 | FR-05 | FR-05-AC1 | tests/test_phase_05.py | planned |
 | FR-06 | FR-06-AC1 | tests/test_phase_06.py | planned |
 | FR-07 | FR-07-AC1 | tests/test_phase_07.py | planned |
@@ -139,7 +139,7 @@ ST04-01 rebuild: `02a181be2105471ab0d77274f40dad5f`, fingerprint
 | FR-04-022 | Injection prevention | AC-04-030 | tests/security/retrieval/test_filter_injection.py | implemented |
 | FR-04-023 | Parent lookup | AC-04-031 | tests/unit/retrieval/test_context.py | implemented |
 | FR-04-024 | Token budget | AC-04-032 | tests/unit/retrieval/test_context.py | implemented |
-| FR-04-025 | Context ordering | AC-04-034 | tests/unit/retrieval/test_context.py | partial (see below) |
+| FR-04-025 | Context ordering | AC-04-034 | tests/unit/retrieval/test_context.py | implemented |
 | FR-04-026 | Context inclusion | AC-04-031, AC-04-033 | tests/unit/retrieval/test_context.py | implemented |
 | FR-04-027 | Citation metadata | AC-04-035 | tests/integration/retrieval/test_lifecycle.py | implemented |
 | FR-04-028 | Score fields | AC-04-036 | tests/integration/retrieval/test_lifecycle.py | implemented |
@@ -221,3 +221,18 @@ Review verdict: APPROVED. 7 findings: F04-01 (MAJOR — empty benchmark fixture,
 resolved by ST04-09), F04-02..F04-07 (MINOR — annotation/methodology quality,
 all resolved by ST04 remediation). 0 blocking findings. 1 remediation attempt
 used: 1 of 3.
+
+### Phase 04 closure limitations (recorded as TD-015..TD-021)
+
+The following items are explicitly dispositioned as open limitations, not
+unresolved mandatory blockers. None prevents Phase 05 from starting.
+
+| Item | Description | TD | Disposition |
+|---|---|---|---|
+| Expanded benchmark | 200-question eligibility analysis deferred | TD-015 | Non-blocking — 10-query smoke fixture demonstrates Recall@5=1.0, MRR≥0.825; full evaluation required before Phase 12 threshold gates |
+| Identical B04-03/B04-04 metrics | Hybrid and hybrid+parent produce same Recall/MRR on small fixture | TD-016 | Non-blocking — corpus too small to distinguish; parent coverage verified by distinct context_text in live search |
+| Benchmark failure reporting | Exceptions counted as empty results, not separately | TD-017 | Non-blocking — no failures observed; field to add before large-scale evaluation |
+| nDCG@5 == nDCG@10 | All relevant results retrieved by rank 5 on this fixture | TD-018 | Non-blocking — mathematically correct for Recall@5=1.0 fixture |
+| Provider truncation guard | Pre-embed check via tokenizer; no post-embed assertion | TD-019 | Non-blocking — SnapshotTokenizer count is accurate; assertion to add as hardening |
+| Parent fallback on missing parent | child.text used when parent missing and expand=True | TD-020 | Non-blocking — integrity warning raised; exclusion hardening deferred to Phase 05 |
+| ChromaDB advisories | 5 advisories, no fix available, trust_remote_code=False | TD-021 | Permitted exception — local-only deployment, non-runtime attack vector |
