@@ -128,10 +128,15 @@ class SentenceTransformerProvider:
     def embed(self, inputs: Sequence[str]) -> list[tuple[float, ...]]:
         import torch
 
+        # TD-019: Pre-embed assertion — count tokens with truncation=False so
+        # oversized input raises an error instead of being silently truncated.
         for item in inputs:
-            if self.tokenizer.count(item) > MODEL_LIMIT:
+            token_count = self.tokenizer.count(item)
+            if token_count > MODEL_LIMIT:
                 raise IndexingError(
-                    ErrorCode.RESOURCE_LIMIT_EXCEEDED, "Embedding input"
+                    ErrorCode.RESOURCE_LIMIT_EXCEEDED,
+                    f"Embedding input has {token_count} tokens,"
+                    f" exceeds limit {MODEL_LIMIT}",
                 )
         if not inputs:
             return []

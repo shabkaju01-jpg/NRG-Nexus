@@ -18,6 +18,8 @@ asyncio_mode = "strict"
 markers = [
   "local_dataset: requires the private local dataset (deselected in CI)",
   "model: requires the actual local embedding model (deselected in ordinary CI)",
+  "acceptance: phase acceptance gate tests",
+  "actual_model: requires live Ollama with qwen3:4b (deselected in CI)",
 ]
 addopts = "--tb=short"
 

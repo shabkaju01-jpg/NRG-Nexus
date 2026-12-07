@@ -344,6 +344,7 @@ class RetrievalService:
 
         # 10. Parent context expansion
         t0 = time.perf_counter()
+        expansion_env_error = False
         try:
             from nrg_nexus.indexing.embeddings.sentence_transformer import (
                 SnapshotTokenizer,
@@ -364,6 +365,10 @@ class RetrievalService:
         except Exception as exc:
             warnings.append(f"Parent expansion error: {exc}")
             context_map = {}
+            # The expansion environment failed (e.g. model snapshot
+            # unavailable in CI). Mark so evidence building below can
+            # degrade to child text instead of excluding everything.
+            expansion_env_error = True
         stage_latencies["parent_expansion"] = (time.perf_counter() - t0) * 1000
 
         # Build evidence items
@@ -388,15 +393,30 @@ class RetrievalService:
                 warnings.append(f"Could not load chunk {child_id}: {exc}")
                 continue
 
-            # ST04-08: child.text fallback only valid when expand=False
-            if request.dense_weight > 0.0 or request.sparse_weight > 0.0:
-                # expand=True (default): use context_map; if parent missing, exclude
+            # TD-020: When parent_budget_tokens > 0, expansion was requested.
+            # If child_id is absent from context_map, exclude the evidence item
+            # and add a warning — do not silently substitute chunk.text as parent
+            # context. When parent_budget_tokens == 0, context_map is empty and
+            # chunk.text is correct.
+            # Exception: if the expansion environment itself failed (model
+            # snapshot unavailable, e.g. CI without the HF cache), the
+            # context_map is empty for every child through no data-integrity
+            # fault. In that case fall back to chunk.text rather than dropping
+            # all evidence; the environment warning is already recorded.
+            if request.parent_budget_tokens > 0 and not expansion_env_error:
+                # expand=True: parent expansion was requested
                 context_text = context_map.get(child_id)
                 if context_text is None:
-                    # Child has no parent context; use child text as fallback
-                    # This is legitimate when parent lookup was not attempted
-                    context_text = chunk.text
+                    warnings.append(
+                        f"TD-020: child {child_id!r} excluded: no parent context"
+                        f" in context_map (parent expansion requested)"
+                    )
+                    continue
+            elif request.parent_budget_tokens > 0 and expansion_env_error:
+                # Expansion environment failed; serve validated child evidence
+                context_text = chunk.text
             else:
+                # expand=False (parent_budget_tokens=0): use child text directly
                 context_text = chunk.text
 
             cosine_dist = dense_map.get(child_id)

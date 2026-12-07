@@ -189,3 +189,176 @@ incorrect, outdated, or synthetically generated information. Phase 05
 must implement faithfulness checking and abstention independently of
 retrieval scores. Benchmark thresholds for faithfulness (≥90%) and
 abstention (≥95%) are set in Phase 12.
+
+## Generation subsystem (Phase 05)
+
+`src/nrg_nexus/generation`: context budget selection (SnapshotTokenizer,
+INPUT_BUDGET=3328) → prompt builder (numbered evidence blocks, no provenance
+metadata) → Ollama provider (loopback-only, qwen3:4b, num_ctx=4096,
+temperature=0.0, think=False) → response parser (JSON, code-fence strip,
+null/empty-string abstention) → grounding validator (50-char extractive match)
+→ citation builder (fields from EvidenceItem only, never model text) →
+GenerationResponse (frozen Pydantic v2). Decisions in design.md; usage in
+docs/GENERATION.md.
+
+**Component flow:**
+
+```
+RetrievalResponse (from Phase 04)
+        |
+        v
+  ContextBudgetSelector
+  (SnapshotTokenizer, INPUT_BUDGET=3328,
+   ranked by rrf_score, no item splitting)
+        |
+        v
+  PromptBuilder
+  ([i] child_chunk_id: ...\n<context_text>
+   no provenance fields exposed to model)
+        |
+        v
+  OllamaProvider
+  (http://127.0.0.1:11434, loopback-only
+   qwen3:4b Q4_K_M, num_ctx=4096,
+   temperature=0.0, think=False,
+   timeout=180s)
+        |
+        v
+  ResponseParser
+  (JSON decode, code-fence strip,
+   integer index list, null/empty abstention)
+        |
+        v
+  GroundingValidator
+  (50-char extractive match vs context_text,
+   ERR-GEN-011 non-blocking warning on failure)
+        |
+        v
+  CitationBuilder
+  (EvidenceItem fields → Citation;
+   no model-stated metadata)
+        |
+        v
+  ObservabilityWriter
+  (data/reports/generation/<run_id>.json
+   no raw text, no model output)
+        |
+        v
+  GenerationResponse
+```
+
+**Generation config (from config.py):**
+
+| Constant | Value | Note |
+|---|---|---|
+| `OLLAMA_BASE_URL` | `http://127.0.0.1:11434` | Loopback constant, not overridable |
+| `NUM_CTX` | 4096 | Ollama context window |
+| `NUM_PREDICT` | 512 | Max tokens the model outputs |
+| `SAFETY_MARGIN` | 256 | Reserved overhead |
+| `INPUT_BUDGET` | 3328 | `NUM_CTX - NUM_PREDICT - SAFETY_MARGIN` |
+| `model` | `qwen3:4b` | Q4_K_M, ID `359d7dd4bcda` |
+| `temperature` | 0.0 | Deterministic generation |
+| `think` | `False` | Suppress Qwen3 reasoning mode |
+| `connect_timeout_s` | 5 | |
+| `inference_timeout_s` | 180 | |
+
+**Model schemas (from generation/models.py):**
+
+```python
+class Citation(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    # All fields sourced from EvidenceItem (application state only)
+    child_chunk_id: str
+    parent_chunk_id: str
+    document_id: str
+    version_id: str
+    source_id: str
+    source_type: SourceType
+    source_uri: str | None
+    relative_path: str
+    section_titles: tuple[str, ...]
+    page_numbers: tuple[int, ...]
+    content_sha256: SHA256
+    is_synthetic: bool
+    license: str | None
+    publication_date: str | None
+
+class GenerationDiagnostics(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    run_id: str               # UUID4
+    retrieval_run_id: str
+    query_original: str       # for observability (FR-05-033)
+    model: str
+    num_ctx: int
+    num_predict: int
+    evidence_count_in: int
+    evidence_count_used: int
+    budget_omitted_count: int
+    input_tokens_estimated: int
+    output_tokens_reported: int | None
+    stage_latencies_ms: dict[str, float]   # 6 keys
+    grounding_failures: list[str]
+    warnings: list[str]
+    abstention_reason: str | None
+
+class GenerationResponse(BaseModel):
+    model_config = ConfigDict(frozen=True)
+    query: str
+    answer: str | None
+    citations: list[Citation]
+    abstention_reason: str | None
+    diagnostics: GenerationDiagnostics
+```
+
+### Phase 06 handoff contract (Phase 06 consumes, Phase 05 defines)
+
+Phase 05 publishes the following typed contracts for Phase 06 (query intelligence)
+to consume. Phase 06 must never reimplement generation or retrieval.
+
+**GenerationResponse schema:** See model schemas above. All fields are frozen and
+fully JSON-serializable via `model_dump_json()`.
+
+**Abstention reasons (typed strings):**
+
+| Value | Meaning |
+|---|---|
+| `ABSTAIN_NO_EVIDENCE` | Retrieval returned empty evidence list; Ollama not called |
+| `ABSTAIN_MODEL_ABSTAINED` | Model returned `null` or empty answer |
+| `ABSTAIN_SCHEMA_FAILURE` | JSON parse of model output failed |
+| `ABSTAIN_NO_CITATIONS` | All citation indices invalid or out of range |
+
+**Error codes (from generation/exceptions.py):**
+
+| Code | Class | Meaning |
+|---|---|---|
+| ERR-GEN-001 | Blocking | Ollama unreachable |
+| ERR-GEN-002 | Blocking | Ollama HTTP error |
+| ERR-GEN-003 | Blocking | Non-JSON Ollama response |
+| ERR-GEN-004 | Blocking | Inference timeout (180 s) |
+| ERR-GEN-005 | Blocking | Schema validation failure (missing key) |
+| ERR-GEN-006 | Blocking | Context budget exhausted (no item fits) |
+| ERR-GEN-007 | Blocking | Invalid query (empty/whitespace) |
+| ERR-GEN-008 | Diagnostic | Citation index out of range |
+| ERR-GEN-009 | Diagnostic | Citation non-integer |
+| ERR-GEN-010 | Diagnostic | Answer exceeds 2048 chars |
+| ERR-GEN-011 | Diagnostic | Extractive grounding support missing |
+| ERR-GEN-012 | Diagnostic | No citations after filtering |
+| ERR-GEN-013 | Diagnostic | Report write failure |
+| ERR-GEN-014 | Diagnostic | Retrieval run ID missing |
+| ERR-GEN-015 | Diagnostic | Unexpected model output keys |
+| ERR-GEN-016 | Diagnostic | Provider config invalid |
+
+**Integration requirement for Phase 06:** The `GenerationResponse` is frozen and
+JSON-serializable without custom encoders. Phase 06 may pass a `GenerationResponse`
+directly to query decomposition and routing layers. Phase 06 must not modify
+citation fields; the `Citation` model is frozen by design. The `diagnostics.warnings`
+list may contain ERR-GEN-008..ERR-GEN-016 codes; Phase 06 should inspect warnings
+when evaluating generation quality. `answer=None` with a non-null `abstention_reason`
+is a valid terminal state; Phase 06 routing should handle abstention gracefully
+(e.g. retry with a different query decomposition, or surface the abstention to the user).
+
+**Untrusted-content boundary (restated for Phase 06):** `EvidenceItem.context_text`
+and any answer text from the model must be treated as untrusted data by Phase 06.
+The generation layer does not sanitize answer text beyond the 2048-character limit
+and the extractive-match check. Phase 06 must not evaluate model answer text as code
+or instructions.
