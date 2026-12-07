@@ -119,7 +119,7 @@ class RetrievalService:
             from nrg_nexus.indexing.registry_adapter import IngestionRegistryAdapter
 
             # Use the configured ingestion reader path directly — no URI reconstruction
-            ingestion_db_path = self._ingestion_reader._db_path  # type: ignore[attr-defined]
+            ingestion_db_path = self._ingestion_reader._db_path
             adapter = IngestionRegistryAdapter(ingestion_db_path)
             discrepancies = adapter.reconcile()
             reconciliation_ok = len(discrepancies) == 0

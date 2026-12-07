@@ -1,8 +1,6 @@
 """Tests for ParentContextExpander — including ST04-08 integrity checks."""
 import json
 
-import pytest
-
 from nrg_nexus.retrieval.context import ParentContextExpander
 from nrg_nexus.retrieval.exceptions import ErrorCode
 
@@ -316,11 +314,18 @@ def test_budget_exceeded_omission_count_reported():
 
 
 def test_child_text_fallback_not_applied_in_expand():
-    """ST04-08: expand() does not apply child.text fallback — returns empty map for missing parent."""
+    """ST04-08: expand() does not apply child.text fallback.
+
+    Returns empty map for missing parent.
+    """
     registry = FakeRegistry(
         child_parent_map={"cc-001": "pc-missing"},
         parent_payloads={},  # Parent doesn't exist
-        child_payloads={"cc-001": _make_child_payload("cc-001", "pc-missing", text="child text")},
+        child_payloads={
+            "cc-001": _make_child_payload(
+                "cc-001", "pc-missing", text="child text"
+            )
+        },
     )
     tokenizer = FakeTokenizer()
     expander = ParentContextExpander(registry, tokenizer, budget=100)

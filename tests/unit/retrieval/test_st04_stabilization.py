@@ -5,16 +5,18 @@ import json
 import math
 import sqlite3
 from pathlib import Path
-from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
 from nrg_nexus.retrieval.exceptions import ErrorCode, RetrievalError
-from nrg_nexus.retrieval.models import RetrievalDiagnostics, RetrievalRequest, RetrievalResponse
+from nrg_nexus.retrieval.models import (
+    RetrievalDiagnostics,
+    RetrievalRequest,
+    RetrievalResponse,
+)
 from nrg_nexus.retrieval.reporting import RetrievalObserver
-from nrg_nexus.retrieval.snapshot import RetrievalSnapshot, capture_snapshot
-
+from nrg_nexus.retrieval.snapshot import capture_snapshot
 
 # ============================================================
 # ST04-02: Snapshot abstraction
@@ -107,7 +109,7 @@ def test_snapshot_generation_change_mid_capture_retries_once():
         def get_active_document_versions(self, generation_id):
             return {}
 
-    sparse = FakeSparseStore()
+    FakeSparseStore()
     # max_retries=1: first attempt sees gen-001/gen-001 mismatch (call 1 vs call 2),
     # but gen2 is consistent in retry (call 3 and 4 both return gen-002)
     # Actually with the current logic: attempt 0: read1=gen-001, read2 on call 2=gen-001
@@ -202,7 +204,8 @@ def _build_service_with_mocks(tmp_path: Path, dense_raises=False, sparse_raises=
         "UPDATE indexing_meta SET value=? WHERE key='active_generation_id'", (gen_id,)
     )
     conn.execute(
-        "INSERT OR IGNORE INTO indexing_meta (key, value) VALUES ('active_generation_id', ?)",
+        "INSERT OR IGNORE INTO indexing_meta (key, value)"
+        " VALUES ('active_generation_id', ?)",
         (gen_id,),
     )
     conn.commit()
@@ -266,9 +269,7 @@ def test_st04_04_both_weights_zero_raises(tmp_path):
 # ============================================================
 
 def test_st04_05_fingerprint_exception_raises():
-    """ST04-05: provider.fingerprint raises Exception → RetrievalError, not warning."""
-    from unittest.mock import PropertyMock
-
+    """ST04-05: provider.fingerprint raises → RetrievalError, not warning."""
     class BrokenFingerprintProvider:
         @property
         def fingerprint(self):
@@ -277,7 +278,7 @@ def test_st04_05_fingerprint_exception_raises():
         def embed(self, inputs):
             return [tuple(1.0 / math.sqrt(384) for _ in range(384))]
 
-    # We test the logic directly — if fingerprint raises a non-RetrievalError exception,
+    # Test the logic directly — fingerprint raises a non-RetrievalError exception,
     # the new code should wrap it in RetrievalError
     provider = BrokenFingerprintProvider()
     warnings = []
@@ -486,8 +487,7 @@ def test_st04_10_no_embeddings_in_report(tmp_path):
     observer.record(response)
     report_path = tmp_path / "reports" / "run-privacy-03.json"
     data = json.loads(report_path.read_text())
-    # Embedding arrays would be very long float sequences
-    report_str = json.dumps(data)
+    # Embedding arrays would be very long float sequences — check keys directly
     # No key named 'embedding' or 'embeddings'
     assert "embedding" not in data
     # run_id should be present
@@ -501,7 +501,9 @@ def test_st04_10_report_has_structural_keys(tmp_path):
     observer.record(response)
     report_path = tmp_path / "reports" / "run-privacy-04.json"
     data = json.loads(report_path.read_text())
-    required = {"run_id", "top_k", "dense_hits", "sparse_hits", "stage_latencies_ms", "warnings"}
+    required = {
+        "run_id", "top_k", "dense_hits", "sparse_hits", "stage_latencies_ms", "warnings"
+    }
     assert required.issubset(data.keys())
     # query keys must NOT be present
     assert "query" not in data

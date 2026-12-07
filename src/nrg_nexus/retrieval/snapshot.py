@@ -1,4 +1,4 @@
-"""Retrieval snapshot: captures consistent generation/collection state for a single query run."""
+"""Retrieval snapshot: consistent generation/collection state for a single query run."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -60,7 +60,7 @@ def capture_snapshot(
     from .sparse.registry import SparseStore  # noqa: F401
 
     for attempt in range(max_retries + 1):
-        gen = indexing_reader.get_active_generation()  # type: ignore[union-attr]
+        gen = indexing_reader.get_active_generation()  # type: ignore[attr-defined]
         if gen is None:
             raise RetrievalError(ErrorCode.INDEX_UNAVAILABLE, "No active generation")
         if gen.get("status") != "active":
@@ -75,10 +75,12 @@ def capture_snapshot(
         model_fingerprint: str = gen["model_fingerprint"]
 
         # Capture eligible document versions for this generation
-        eligible_versions = indexing_reader.get_active_document_versions(generation_id)  # type: ignore[union-attr]
+        eligible_versions = indexing_reader.get_active_document_versions(  # type: ignore[attr-defined]
+            generation_id
+        )
 
         # Re-read active generation to detect mid-capture change
-        gen2 = indexing_reader.get_active_generation()  # type: ignore[union-attr]
+        gen2 = indexing_reader.get_active_generation()  # type: ignore[attr-defined]
         if gen2 is None or gen2.get("generation_id") != generation_id:
             # Generation changed between reads
             if attempt < max_retries:
@@ -90,7 +92,7 @@ def capture_snapshot(
             )
 
         # Check sparse compatibility
-        last_sparse_gen = sparse_store.get_last_sync_generation_id()  # type: ignore[union-attr]
+        last_sparse_gen = sparse_store.get_last_sync_generation_id()  # type: ignore[attr-defined]
         sparse_compatible = last_sparse_gen == generation_id
 
         return RetrievalSnapshot(

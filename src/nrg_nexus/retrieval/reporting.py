@@ -13,7 +13,7 @@ class RetrievalObserver:
         self._report_dir = report_dir
 
     def record(self, response: RetrievalResponse) -> None:
-        """Write a JSON diagnostic report (no query text, no document content, no embeddings).
+        """Write a JSON diagnostic report (no query text, no document content).
 
         ST04-10: query_original and query_normalized are excluded from persisted events.
         Only structural metadata (counts, latencies, filter presence flags) is written.
@@ -21,7 +21,7 @@ class RetrievalObserver:
         d = response.diagnostics
         report = {
             "run_id": d.run_id,
-            # ST04-10: query text NOT persisted — omit query_original and query_normalized
+            # ST04-10: query text NOT persisted — omit query_original/query_normalized
             "top_k": d.top_k,
             "filters": {
                 "source_type": response.request.filters.source_type,
