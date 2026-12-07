@@ -114,13 +114,15 @@ class RetrievalService:
         # Check reconciliation (ingestion registry integrity)
         reconciliation_ok = True
         try:
+            import urllib.parse
+            from pathlib import Path as _Path
+
             from nrg_nexus.indexing.registry_adapter import IngestionRegistryAdapter
-            adapter = IngestionRegistryAdapter(
-                self._ingestion_reader._adapter._uri  # type: ignore[attr-defined]
-                .replace("?mode=ro", "")
-                .replace("file://", "")
-                .lstrip("/")
-            )
+
+            raw_uri: str = self._ingestion_reader._adapter._uri  # type: ignore[attr-defined]
+            parsed = urllib.parse.urlparse(raw_uri)
+            db_path = _Path(parsed.path)
+            adapter = IngestionRegistryAdapter(db_path)
             discrepancies = adapter.reconcile()
             reconciliation_ok = len(discrepancies) == 0
         except Exception:
