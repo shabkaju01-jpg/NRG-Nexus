@@ -1,0 +1,36 @@
+git diff --check
+git : warning: in the working copy of 'src/nrg_nexus/generation/budget.py', LF will be replaced by CRLF the next time 
+Git touches it
+At line:2 char:102
++ ...  'git diff --check' | Set-Content $log; git diff --check 2>&1 | Out-F ...
++                                             ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'src/nrg_nexus/generation/citation.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'src/nrg_nexus/generation/cli.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'src/nrg_nexus/generation/exceptions.py', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'src/nrg_nexus/generation/grounding.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'src/nrg_nexus/generation/models.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'src/nrg_nexus/generation/observability.py', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'src/nrg_nexus/generation/parser.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'src/nrg_nexus/generation/prompt.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'src/nrg_nexus/generation/providers/base.py', LF will be replaced by CRLF the next 
+time Git touches it
+warning: in the working copy of 'src/nrg_nexus/generation/providers/ollama.py', LF will be replaced by CRLF the next 
+time Git touches it
+warning: in the working copy of 'tests/unit/generation/test_exceptions.py', LF will be replaced by CRLF the next time 
+Git touches it
+warning: in the working copy of 'tests/unit/generation/test_models.py', LF will be replaced by CRLF the next time Git 
+touches it
+warning: in the working copy of 'tests/unit/generation/test_parser_edge.py', LF will be replaced by CRLF the next time 
+Git touches it
+exit=0

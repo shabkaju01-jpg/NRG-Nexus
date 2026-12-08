@@ -1,0 +1,148 @@
+.venv/Scripts/python.exe -m pytest tests -m 'not live and not actual_model' -rs --cov=nrg_nexus.generation --cov-fail-under=85 -o cache_dir=phase05-verification/pytest-iteration3-cache --basetemp=phase05-verification/pytest-iteration3-final
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+cachedir: phase05-verification\pytest-iteration3-cache
+rootdir: J:\Android\GenAI\ShabKaju\NRG-Nexus
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.9, cov-7.1.0
+collected 595 items / 8 deselected / 587 selected
+
+tests\acceptance\test_phase_04.py .....................                  [  3%]
+tests\acceptance\test_phase_05.py ...................................... [ 10%]
+.................                                                        [ 12%]
+tests\evaluation\test_metrics.py .................                       [ 15%]
+tests\integration\generation\test_benchmark.py .....                     [ 16%]
+tests\integration\generation\test_cli.py ....                            [ 17%]
+tests\integration\generation\test_cli_coverage.py ........               [ 18%]
+tests\integration\generation\test_model_unavailable.py .                 [ 18%]
+tests\integration\generation\test_ollama_mock.py .....                   [ 19%]
+tests\integration\generation\test_service.py .............               [ 21%]
+tests\integration\generation\test_structured_output.py ....              [ 22%]
+tests\integration\generation\test_timeout.py ..                          [ 22%]
+tests\integration\indexing\test_lifecycle.py .......                     [ 24%]
+tests\integration\indexing\test_model_smoke.py ..                        [ 24%]
+tests\integration\ingestion\test_batch.py .                              [ 24%]
+tests\integration\ingestion\test_cli.py .                                [ 24%]
+tests\integration\ingestion\test_dry_run.py .                            [ 25%]
+tests\integration\ingestion\test_incremental.py ..                       [ 25%]
+tests\integration\ingestion\test_registry_persistence.py .               [ 25%]
+tests\integration\ingestion\test_single_document.py ....                 [ 26%]
+tests\integration\ingestion\test_versioning.py ...                       [ 26%]
+tests\integration\retrieval\test_benchmark.py ......                     [ 27%]
+tests\integration\retrieval\test_cli.py ....                             [ 28%]
+tests\integration\retrieval\test_lifecycle.py ........                   [ 29%]
+tests\security\generation\test_external_url.py .......                   [ 31%]
+tests\security\generation\test_fabricated_citations.py ..                [ 31%]
+tests\security\generation\test_log_privacy.py ..                         [ 31%]
+tests\security\generation\test_loopback_enforcement.py ...               [ 32%]
+tests\security\generation\test_prompt_injection.py ......                [ 33%]
+tests\security\indexing\test_artifact_security.py ....s                  [ 34%]
+tests\security\indexing\test_cache_corruption.py ......                  [ 35%]
+tests\security\ingestion\test_data_exclusion.py ....                     [ 35%]
+tests\security\ingestion\test_path_security.py ......s..                 [ 37%]
+tests\security\ingestion\test_resource_limits.py ....                    [ 37%]
+tests\security\retrieval\test_active_only.py ...                         [ 38%]
+tests\security\retrieval\test_filter_injection.py ........               [ 39%]
+tests\security\retrieval\test_readonly_chroma.py .....                   [ 40%]
+tests\security\retrieval\test_sql_parameterization.py ....               [ 41%]
+tests\test_phase_01.py ..............                                    [ 43%]
+tests\test_phase_03.py .                                                 [ 43%]
+tests\test_starter.py .                                                  [ 44%]
+tests\unit\generation\test_budget.py ........                            [ 45%]
+tests\unit\generation\test_citation.py .......                           [ 46%]
+tests\unit\generation\test_config.py .....                               [ 47%]
+tests\unit\generation\test_evidence_integrity.py .......                 [ 48%]
+tests\unit\generation\test_exceptions.py ......                          [ 49%]
+tests\unit\generation\test_grounding.py .......                          [ 50%]
+tests\unit\generation\test_models.py ......                              [ 51%]
+tests\unit\generation\test_observability.py .....                        [ 52%]
+tests\unit\generation\test_observability_error.py .                      [ 52%]
+tests\unit\generation\test_ollama.py ........                            [ 54%]
+tests\unit\generation\test_parser.py ..........                          [ 56%]
+tests\unit\generation\test_parser_edge.py ........                       [ 57%]
+tests\unit\generation\test_prompt.py ......                              [ 58%]
+tests\unit\generation\test_providers.py ................                 [ 61%]
+tests\unit\generation\test_stabilization.py ................             [ 63%]
+tests\unit\generation\test_td_019_embeddings.py .....                    [ 64%]
+tests\unit\indexing\test_chunking.py .                                   [ 64%]
+tests\unit\indexing\test_config.py .......                               [ 66%]
+tests\unit\indexing\test_inputs.py ....                                  [ 66%]
+tests\unit\ingestion\loaders\test_docx.py ...                            [ 67%]
+tests\unit\ingestion\loaders\test_markdown.py ..                         [ 67%]
+tests\unit\ingestion\loaders\test_pdf.py ....                            [ 68%]
+tests\unit\ingestion\loaders\test_text.py ...                            [ 68%]
+tests\unit\ingestion\test_config.py ......                               [ 69%]
+tests\unit\ingestion\test_deduplication.py .                             [ 70%]
+tests\unit\ingestion\test_discovery.py .                                 [ 70%]
+tests\unit\ingestion\test_hashing.py .                                   [ 70%]
+tests\unit\ingestion\test_manifest.py ......                             [ 71%]
+tests\unit\ingestion\test_metadata.py .                                  [ 71%]
+tests\unit\ingestion\test_models.py .                                    [ 71%]
+tests\unit\ingestion\test_normalization.py .                             [ 71%]
+tests\unit\ingestion\test_persistence.py ..                              [ 72%]
+tests\unit\ingestion\test_registry.py ..                                 [ 72%]
+tests\unit\ingestion\test_reporting.py .                                 [ 72%]
+tests\unit\ingestion\test_validators.py .                                [ 72%]
+tests\unit\ingestion\test_versioning.py .                                [ 73%]
+tests\unit\retrieval\test_bm25_scorer.py ......                          [ 74%]
+tests\unit\retrieval\test_bm25_tokenizer.py .............                [ 76%]
+tests\unit\retrieval\test_config.py .............                        [ 78%]
+tests\unit\retrieval\test_context.py ..........                          [ 80%]
+tests\unit\retrieval\test_dense.py ........                              [ 81%]
+tests\unit\retrieval\test_filters.py ...................                 [ 84%]
+tests\unit\retrieval\test_fusion.py .........                            [ 86%]
+tests\unit\retrieval\test_models.py ........                             [ 87%]
+tests\unit\retrieval\test_observability.py ...                           [ 88%]
+tests\unit\retrieval\test_query.py ............                          [ 90%]
+tests\unit\retrieval\test_registry.py .........                          [ 91%]
+tests\unit\retrieval\test_sparse_schema.py ........                      [ 93%]
+tests\unit\retrieval\test_st04_stabilization.py .......................  [ 97%]
+tests\unit\retrieval\test_sync.py ............                           [ 99%]
+tests\unit\retrieval\test_td_020_context.py .....                        [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fitz\__init__.py:17
+  J:\Android\GenAI\ShabKaju\NRG-Nexus\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+    warnings.warn(
+
+.venv\Lib\site-packages\_pytest\config\__init__.py:1636
+  J:\Android\GenAI\ShabKaju\NRG-Nexus\.venv\Lib\site-packages\_pytest\config\__init__.py:1636: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+tests/integration/indexing/test_lifecycle.py: 45 warnings
+tests/integration/indexing/test_model_smoke.py: 3 warnings
+  J:\Android\GenAI\ShabKaju\NRG-Nexus\.venv\Lib\site-packages\chromadb\api\models\CollectionCommon.py:155: DeprecationWarning: legacy embedding function config
+    return load_collection_configuration_from_json(self._model.configuration_json)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.12.10-final-0 _______________
+
+Name                                             Stmts   Miss  Cover
+--------------------------------------------------------------------
+src\nrg_nexus\generation\__init__.py                 5      0   100%
+src\nrg_nexus\generation\budget.py                  58      3    95%
+src\nrg_nexus\generation\citation.py                23      2    91%
+src\nrg_nexus\generation\cli.py                    205     32    84%
+src\nrg_nexus\generation\config.py                  17      0   100%
+src\nrg_nexus\generation\exceptions.py              31      0   100%
+src\nrg_nexus\generation\grounding.py               50      0   100%
+src\nrg_nexus\generation\integrity.py               40     11    72%
+src\nrg_nexus\generation\models.py                  51      0   100%
+src\nrg_nexus\generation\observability.py           18      0   100%
+src\nrg_nexus\generation\ollama.py                  99     13    87%
+src\nrg_nexus\generation\parser.py                  77      5    94%
+src\nrg_nexus\generation\prompt.py                  12      0   100%
+src\nrg_nexus\generation\providers\__init__.py       0      0   100%
+src\nrg_nexus\generation\providers\base.py           4      0   100%
+src\nrg_nexus\generation\providers\ollama.py         2      0   100%
+src\nrg_nexus\generation\service.py                169     18    89%
+--------------------------------------------------------------------
+TOTAL                                              861     84    90%
+Required test coverage of 85% reached. Total coverage: 90.24%
+=========================== short test summary info ===========================
+SKIPPED [1] tests\security\indexing\test_artifact_security.py:45: Symlink creation unavailable
+SKIPPED [1] tests\security\ingestion\test_path_security.py:41: Creating symlinks is unavailable: [WinError 1314] A required privilege is not held by the client: 'J:\\Android\\GenAI\\ShabKaju\\NRG-Nexus\\phase05-verification\\pytest-iteration3-final\\test_symlink_escape0\\outside.txt' -> 'J:\\Android\\GenAI\\ShabKaju\\NRG-Nexus\\phase05-verification\\pytest-iteration3-final\\test_symlink_escape0\\allowed\\linked.txt'
+==== 585 passed, 2 skipped, 8 deselected, 50 warnings in 220.45s (0:03:40) ====
+exit=0

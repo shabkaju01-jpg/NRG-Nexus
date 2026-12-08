@@ -1,0 +1,3 @@
+.venv/Scripts/python.exe -m nrg_nexus.generation.cli validate
+{"generation_ok": true, "sparse_synced": true, "reconciliation_ok": true, "sparse_corpus_ok": true}
+exit=0

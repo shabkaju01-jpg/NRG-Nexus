@@ -1,0 +1,6 @@
+Command: .venv/Scripts/python.exe -m nrg_nexus.generation.cli generate --query "What is Cedar Solar installed capacity?" ; exit=1
+ERR-GEN-004
+Output lines: 4; response body withheld for privacy
+Command: .venv/Scripts/python.exe -m nrg_nexus.generation.cli generate --query "What is Cedar Solar installed capacity?" --json; exit=1
+ERR-GEN-004
+Output lines: 4; response body withheld for privacy

@@ -1,0 +1,6 @@
+.venv/Scripts/python.exe -m nrg_nexus.generation.cli generate --query "What is Cedar Solar installed capacity?" mode=human
+exit=0 elapsed_seconds=104.7087938
+Answer line present: True; citations section present: True
+.venv/Scripts/python.exe -m nrg_nexus.generation.cli generate --query "What is Cedar Solar installed capacity?" mode=json
+exit=0 elapsed_seconds=77.5322218
+{"estimated":3119,"inference_ms":52553.991099994164,"answered":true,"citations":1,"reason":null,"actual":1055}

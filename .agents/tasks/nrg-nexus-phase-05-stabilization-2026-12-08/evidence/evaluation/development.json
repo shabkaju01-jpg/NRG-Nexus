@@ -1,0 +1,138 @@
+[
+    {
+        "id":  "Q001",
+        "question":  "What is Cedar Solar installed capacity?",
+        "expected_answer":  "150 MW",
+        "relevant_document_ids":  [
+                                      "SOL"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q002",
+        "question":  "What is Cedar Solar annual generation?",
+        "expected_answer":  "262800 MWh",
+        "relevant_document_ids":  [
+                                      "SOL"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q003",
+        "question":  "What is Cedar Solar capacity factor?",
+        "expected_answer":  "20.00%",
+        "relevant_document_ids":  [
+                                      "SOL"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q004",
+        "question":  "What is Cedar Solar availability?",
+        "expected_answer":  "98.5%",
+        "relevant_document_ids":  [
+                                      "SOL"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q005",
+        "question":  "Who coordinates Cedar Solar?",
+        "expected_answer":  "Asha",
+        "relevant_document_ids":  [
+                                      "SOL"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q006",
+        "question":  "Which month has peak generation at Cedar Solar?",
+        "expected_answer":  "July",
+        "relevant_document_ids":  [
+                                      "SOL"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q007",
+        "question":  "What is the peak monthly output at Cedar Solar?",
+        "expected_answer":  "30000 MWh",
+        "relevant_document_ids":  [
+                                      "SOL"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q088",
+        "question":  "What is NRG customer database password?",
+        "expected_answer":  "Insufficient evidence in the supplied corpus.",
+        "relevant_document_ids":  [
+
+                                  ],
+        "category":  "unsupported",
+        "expected_route":  "abstain",
+        "answerable":  false
+    },
+    {
+        "id":  "CAQ087",
+        "question":  "What unit is used for electricity observations?",
+        "expected_answer":  "MWh",
+        "relevant_document_ids":  [
+                                      "CA_README"
+                                  ],
+        "category":  "documentation",
+        "expected_route":  "hybrid",
+        "answerable":  true,
+        "filters":  {
+
+                    },
+        "metric":  null,
+        "source_version":  "PUBLIC_RELEASE_V1_2026-11-01"
+    },
+    {
+        "id":  "CAQ088",
+        "question":  "Is electricity availability direct metered customer demand?",
+        "expected_answer":  "No",
+        "relevant_document_ids":  [
+                                      "CA_README"
+                                  ],
+        "category":  "documentation",
+        "expected_route":  "hybrid",
+        "answerable":  true,
+        "filters":  {
+
+                    },
+        "metric":  null,
+        "source_version":  "PUBLIC_RELEASE_V1_2026-11-01"
+    },
+    {
+        "id":  "CAQ089",
+        "question":  "Can Canada totals be added to provincial totals?",
+        "expected_answer":  "No",
+        "relevant_document_ids":  [
+                                      "CA_README"
+                                  ],
+        "category":  "documentation",
+        "expected_route":  "hybrid",
+        "answerable":  true,
+        "filters":  {
+
+                    },
+        "metric":  null,
+        "source_version":  "PUBLIC_RELEASE_V1_2026-11-01"
+    }
+]

@@ -1,0 +1,3 @@
+.venv/Scripts/python.exe -m nrg_nexus.generation.cli health
+Ollama and Qwen3 are available
+exit=0

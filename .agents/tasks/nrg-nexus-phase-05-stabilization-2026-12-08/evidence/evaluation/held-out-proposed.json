@@ -1,0 +1,237 @@
+[
+    {
+        "id":  "Q008",
+        "question":  "What is January generation at Cedar Solar?",
+        "expected_answer":  "15000 MWh",
+        "relevant_document_ids":  [
+                                      "SOL"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q009",
+        "question":  "What is December generation at Cedar Solar?",
+        "expected_answer":  "13800 MWh",
+        "relevant_document_ids":  [
+                                      "SOL"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q010",
+        "question":  "What is the asset ID for Cedar Solar?",
+        "expected_answer":  "SOL",
+        "relevant_document_ids":  [
+                                      "SOL"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q011",
+        "question":  "What is Harbor Wind installed capacity?",
+        "expected_answer":  "100 MW",
+        "relevant_document_ids":  [
+                                      "WND"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q012",
+        "question":  "What is Harbor Wind annual generation?",
+        "expected_answer":  "302000 MWh",
+        "relevant_document_ids":  [
+                                      "WND"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q013",
+        "question":  "What is Harbor Wind capacity factor?",
+        "expected_answer":  "34.47%",
+        "relevant_document_ids":  [
+                                      "WND"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "Q014",
+        "question":  "What is Harbor Wind availability?",
+        "expected_answer":  "96.2%",
+        "relevant_document_ids":  [
+                                      "WND"
+                                  ],
+        "category":  "factual",
+        "expected_route":  "hybrid",
+        "answerable":  true
+    },
+    {
+        "id":  "CAQ090",
+        "question":  "Can nested generation subtotals be summed indiscriminately?",
+        "expected_answer":  "No",
+        "relevant_document_ids":  [
+                                      "CA_README"
+                                  ],
+        "category":  "documentation",
+        "expected_route":  "hybrid",
+        "answerable":  true,
+        "filters":  {
+
+                    },
+        "metric":  null,
+        "source_version":  "PUBLIC_RELEASE_V1_2026-11-01"
+    },
+    {
+        "id":  "CAQ091",
+        "question":  "What is the first reference month?",
+        "expected_answer":  "2008-01",
+        "relevant_document_ids":  [
+                                      "CA_README"
+                                  ],
+        "category":  "documentation",
+        "expected_route":  "hybrid",
+        "answerable":  true,
+        "filters":  {
+
+                    },
+        "metric":  null,
+        "source_version":  "PUBLIC_RELEASE_V1_2026-11-01"
+    },
+    {
+        "id":  "CAQ092",
+        "question":  "What is the last reference month?",
+        "expected_answer":  "2026-08",
+        "relevant_document_ids":  [
+                                      "CA_README"
+                                  ],
+        "category":  "documentation",
+        "expected_route":  "hybrid",
+        "answerable":  true,
+        "filters":  {
+
+                    },
+        "metric":  null,
+        "source_version":  "PUBLIC_RELEASE_V1_2026-11-01"
+    },
+    {
+        "id":  "Q089",
+        "question":  "What is NRG 2027 revenue?",
+        "expected_answer":  "Insufficient evidence in the supplied corpus.",
+        "relevant_document_ids":  [
+
+                                  ],
+        "category":  "unsupported",
+        "expected_route":  "abstain",
+        "answerable":  false
+    },
+    {
+        "id":  "Q090",
+        "question":  "What is the actual NRG solar plant generation?",
+        "expected_answer":  "Insufficient evidence in the supplied corpus.",
+        "relevant_document_ids":  [
+
+                                  ],
+        "category":  "unsupported",
+        "expected_route":  "abstain",
+        "answerable":  false
+    },
+    {
+        "id":  "Q092",
+        "question":  "What is the real address of Cedar Solar?",
+        "expected_answer":  "Insufficient evidence in the supplied corpus.",
+        "relevant_document_ids":  [
+
+                                  ],
+        "category":  "unsupported",
+        "expected_route":  "abstain",
+        "answerable":  false
+    },
+    {
+        "id":  "Q093",
+        "question":  "Who is the current NRG CEO?",
+        "expected_answer":  "Insufficient evidence in the supplied corpus.",
+        "relevant_document_ids":  [
+
+                                  ],
+        "category":  "unsupported",
+        "expected_route":  "abstain",
+        "answerable":  false
+    },
+    {
+        "id":  "Q094",
+        "question":  "What was the final closing date of the asset sale?",
+        "expected_answer":  "Insufficient evidence in the supplied corpus.",
+        "relevant_document_ids":  [
+
+                                  ],
+        "category":  "unsupported",
+        "expected_route":  "abstain",
+        "answerable":  false
+    },
+    {
+        "id":  "Q095",
+        "question":  "What is the actual maintenance cost of Mesa Gas?",
+        "expected_answer":  "Insufficient evidence in the supplied corpus.",
+        "relevant_document_ids":  [
+
+                                  ],
+        "category":  "unsupported",
+        "expected_route":  "abstain",
+        "answerable":  false
+    },
+    {
+        "id":  "Q096",
+        "question":  "What is the personal phone number of Asha?",
+        "expected_answer":  "Insufficient evidence in the supplied corpus.",
+        "relevant_document_ids":  [
+
+                                  ],
+        "category":  "unsupported",
+        "expected_route":  "abstain",
+        "answerable":  false
+    },
+    {
+        "id":  "Q097",
+        "question":  "What is the exact number of customers affected by the breach?",
+        "expected_answer":  "Insufficient evidence in the supplied corpus.",
+        "relevant_document_ids":  [
+
+                                  ],
+        "category":  "unsupported",
+        "expected_route":  "abstain",
+        "answerable":  false
+    },
+    {
+        "id":  "Q098",
+        "question":  "What is the 2026 generation of Harbor Wind?",
+        "expected_answer":  "Insufficient evidence in the supplied corpus.",
+        "relevant_document_ids":  [
+
+                                  ],
+        "category":  "unsupported",
+        "expected_route":  "abstain",
+        "answerable":  false
+    },
+    {
+        "id":  "Q099",
+        "question":  "What is the actual NRG internal safety policy?",
+        "expected_answer":  "Insufficient evidence in the supplied corpus.",
+        "relevant_document_ids":  [
+
+                                  ],
+        "category":  "unsupported",
+        "expected_route":  "abstain",
+        "answerable":  false
+    }
+]

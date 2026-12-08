@@ -1,0 +1,67 @@
+.venv/Scripts/python.exe -m pytest tests/unit/generation tests/integration/generation tests/security/generation tests/acceptance/test_phase_05.py -m 'not live and not actual_model' -rs --basetemp=phase05-verification/pytest-iteration3-targeted
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0
+rootdir: J:\Android\GenAI\ShabKaju\NRG-Nexus
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.9, cov-7.1.0
+collected 243 items / 5 deselected / 238 selected
+
+tests\unit\generation\test_budget.py ........                            [  3%]
+tests\unit\generation\test_citation.py .......                           [  6%]
+tests\unit\generation\test_config.py .....                               [  8%]
+tests\unit\generation\test_evidence_integrity.py .......                 [ 11%]
+tests\unit\generation\test_exceptions.py ......                          [ 13%]
+tests\unit\generation\test_grounding.py .......                          [ 16%]
+tests\unit\generation\test_models.py ......                              [ 19%]
+tests\unit\generation\test_observability.py .....                        [ 21%]
+tests\unit\generation\test_observability_error.py .                      [ 21%]
+tests\unit\generation\test_ollama.py ........                            [ 25%]
+tests\unit\generation\test_parser.py ..........                          [ 29%]
+tests\unit\generation\test_parser_edge.py ........                       [ 32%]
+tests\unit\generation\test_prompt.py ......                              [ 35%]
+tests\unit\generation\test_providers.py ................                 [ 42%]
+tests\unit\generation\test_stabilization.py ................             [ 48%]
+tests\unit\generation\test_td_019_embeddings.py .....                    [ 50%]
+tests\integration\generation\test_benchmark.py .....                     [ 52%]
+tests\integration\generation\test_cli.py ....                            [ 54%]
+tests\integration\generation\test_cli_coverage.py ........               [ 57%]
+tests\integration\generation\test_model_unavailable.py .                 [ 58%]
+tests\integration\generation\test_ollama_mock.py .....                   [ 60%]
+tests\integration\generation\test_service.py .............               [ 65%]
+tests\integration\generation\test_structured_output.py ....              [ 67%]
+tests\integration\generation\test_timeout.py ..                          [ 68%]
+tests\security\generation\test_external_url.py .......                   [ 71%]
+tests\security\generation\test_fabricated_citations.py ..                [ 72%]
+tests\security\generation\test_log_privacy.py ..                         [ 73%]
+tests\security\generation\test_loopback_enforcement.py ...               [ 74%]
+tests\security\generation\test_prompt_injection.py ......                [ 76%]
+tests\acceptance\test_phase_05.py ...................................... [ 92%]
+..............F..                                                        [100%]
+
+================================== FAILURES ===================================
+_____________________ test_ac_05_053_prompt_no_provenance _____________________
+tests\acceptance\test_phase_05.py:769: in test_ac_05_053_prompt_no_provenance
+    assert len(captured_prompts) == 1
+E   AssertionError: assert 2 == 1
+E    +  where 2 = len(['<|im_start|>user\nYou are a grounded answer generator for an energy data platform.\nAnswer ONLY from the provided ev...h energy data 150 MW installed capacity.\n\nQuestion: test?<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'])
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fitz\__init__.py:17
+  J:\Android\GenAI\ShabKaju\NRG-Nexus\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+    warnings.warn(
+
+.venv\Lib\site-packages\_pytest\config\__init__.py:1636
+  J:\Android\GenAI\ShabKaju\NRG-Nexus\.venv\Lib\site-packages\_pytest\config\__init__.py:1636: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+.venv\Lib\site-packages\_pytest\cacheprovider.py:487
+  J:\Android\GenAI\ShabKaju\NRG-Nexus\.venv\Lib\site-packages\_pytest\cacheprovider.py:487: PytestCacheWarning: cache could not write path J:\Android\GenAI\ShabKaju\NRG-Nexus\.pytest_cache\v\cache\nodeids: [Errno 13] Permission denied: 'J:\\Android\\GenAI\\ShabKaju\\NRG-Nexus\\.pytest_cache\\v\\cache\\nodeids'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+.venv\Lib\site-packages\_pytest\cacheprovider.py:439
+  J:\Android\GenAI\ShabKaju\NRG-Nexus\.venv\Lib\site-packages\_pytest\cacheprovider.py:439: PytestCacheWarning: could not create cache path J:\Android\GenAI\ShabKaju\NRG-Nexus\.pytest_cache\v\cache\lastfailed: [WinError 5] Access is denied: 'J:\\Android\\GenAI\\ShabKaju\\NRG-Nexus\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/lastfailed", current_lastfailed)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========== 1 failed, 237 passed, 5 deselected, 4 warnings in 9.63s ===========
+exit=1

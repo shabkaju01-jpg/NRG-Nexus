@@ -1,0 +1,1 @@
+Command: .venv/Scripts/python.exe -m pytest tests/unit tests/integration tests/security tests/acceptance -m "not live and not actual_model" -q -rs --cov=nrg_nexus.generation --cov-fail-under=85; interrupted, exit=1

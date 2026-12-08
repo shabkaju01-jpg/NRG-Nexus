@@ -1,0 +1,728 @@
+{
+  "phase": "05",
+  "timestamp": "2026-12-08T04:56:28.211879+00:00",
+  "fixture": "phase05-verification\\evidence\\evaluation\\development.json",
+  "fixture_sha256": "882a05c27ca76a69c2e9414486182b1dfb35b2da64e007bbc0c05f23aeba8404",
+  "faithfulness_method": "complete-cited-extract-v1",
+  "answerable_count": 10,
+  "unsupported_count": 1,
+  "variants": {
+    "GB05-01": {
+      "answer_rate": 0.8,
+      "abstention_rate": 0.0,
+      "mean_citation_count": 1.0,
+      "mean_latency_ms": 41278.4,
+      "parent_budget_tokens": 2000,
+      "retrieval_config": {
+        "dense_weight": 1.0,
+        "sparse_weight": 0.0
+      },
+      "metrics": {
+        "answer_correctness": {
+          "numerator": 5,
+          "denominator": 8
+        },
+        "citation_id_validity": {
+          "numerator": 8,
+          "denominator": 8
+        },
+        "citation_completeness": {
+          "numerator": 8,
+          "denominator": 8
+        },
+        "citation_evidence_accuracy": {
+          "numerator": 6,
+          "denominator": 8
+        },
+        "automated_faithfulness": {
+          "numerator": 8,
+          "denominator": 8
+        },
+        "numeric_unit_accuracy": {
+          "numerator": 3,
+          "denominator": 4
+        },
+        "answer_coverage": {
+          "numerator": 8,
+          "denominator": 10
+        },
+        "abstention_recall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "abstention_precision": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "operational_failure_rate": {
+          "numerator": 2,
+          "denominator": 11
+        },
+        "median_latency_ms": {
+          "value": 33230.2,
+          "numerator": 11,
+          "denominator": 11
+        },
+        "p95_latency_ms": {
+          "value": 71773.5,
+          "numerator": 11,
+          "denominator": 11
+        }
+      },
+      "operational_failure_rate": {
+        "numerator": 2,
+        "denominator": 11
+      },
+      "results": [
+        {
+          "case_id": "Q001",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 71773.5,
+          "error": null
+        },
+        {
+          "case_id": "Q002",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 47931.1,
+          "error": null
+        },
+        {
+          "case_id": "Q003",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 59646.7,
+          "error": null
+        },
+        {
+          "case_id": "Q004",
+          "suite": "answerable",
+          "answered": false,
+          "abstained": false,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 49142.5,
+          "error": "INVALID_MODEL_OUTPUT"
+        },
+        {
+          "case_id": "Q005",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 24836.3,
+          "error": null
+        },
+        {
+          "case_id": "Q006",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 16428.0,
+          "error": null
+        },
+        {
+          "case_id": "Q007",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 29503.8,
+          "error": null
+        },
+        {
+          "case_id": "CAQ087",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 30717.3,
+          "error": null
+        },
+        {
+          "case_id": "CAQ088",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 26084.7,
+          "error": null
+        },
+        {
+          "case_id": "CAQ089",
+          "suite": "answerable",
+          "answered": false,
+          "abstained": false,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 56720.3,
+          "error": "INVALID_MODEL_OUTPUT"
+        },
+        {
+          "case_id": "Q088",
+          "suite": "unsupported",
+          "answered": false,
+          "abstained": true,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 33230.2,
+          "error": null
+        }
+      ]
+    },
+    "GB05-02": {
+      "answer_rate": 0.6,
+      "abstention_rate": 0.1,
+      "mean_citation_count": 1.0,
+      "mean_latency_ms": 32615.2,
+      "parent_budget_tokens": 2000,
+      "retrieval_config": {
+        "dense_weight": 0.0,
+        "sparse_weight": 1.0
+      },
+      "metrics": {
+        "answer_correctness": {
+          "numerator": 3,
+          "denominator": 6
+        },
+        "citation_id_validity": {
+          "numerator": 6,
+          "denominator": 6
+        },
+        "citation_completeness": {
+          "numerator": 6,
+          "denominator": 6
+        },
+        "citation_evidence_accuracy": {
+          "numerator": 5,
+          "denominator": 6
+        },
+        "automated_faithfulness": {
+          "numerator": 6,
+          "denominator": 6
+        },
+        "numeric_unit_accuracy": {
+          "numerator": 2,
+          "denominator": 3
+        },
+        "answer_coverage": {
+          "numerator": 6,
+          "denominator": 10
+        },
+        "abstention_recall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "abstention_precision": {
+          "numerator": 1,
+          "denominator": 2
+        },
+        "operational_failure_rate": {
+          "numerator": 3,
+          "denominator": 11
+        },
+        "median_latency_ms": {
+          "value": 29336.2,
+          "numerator": 11,
+          "denominator": 11
+        },
+        "p95_latency_ms": {
+          "value": 74196.7,
+          "numerator": 11,
+          "denominator": 11
+        }
+      },
+      "operational_failure_rate": {
+        "numerator": 3,
+        "denominator": 11
+      },
+      "results": [
+        {
+          "case_id": "Q001",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 11893.4,
+          "error": null
+        },
+        {
+          "case_id": "Q002",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 10040.8,
+          "error": null
+        },
+        {
+          "case_id": "Q003",
+          "suite": "answerable",
+          "answered": false,
+          "abstained": false,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 70198.1,
+          "error": "INVALID_MODEL_OUTPUT"
+        },
+        {
+          "case_id": "Q004",
+          "suite": "answerable",
+          "answered": false,
+          "abstained": false,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 48834.5,
+          "error": "INVALID_MODEL_OUTPUT"
+        },
+        {
+          "case_id": "Q005",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 5456.5,
+          "error": null
+        },
+        {
+          "case_id": "Q006",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 33309.8,
+          "error": null
+        },
+        {
+          "case_id": "Q007",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 16491.5,
+          "error": null
+        },
+        {
+          "case_id": "CAQ087",
+          "suite": "answerable",
+          "answered": false,
+          "abstained": false,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 74196.7,
+          "error": "INVALID_MODEL_OUTPUT"
+        },
+        {
+          "case_id": "CAQ088",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 29336.2,
+          "error": null
+        },
+        {
+          "case_id": "CAQ089",
+          "suite": "answerable",
+          "answered": false,
+          "abstained": true,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 26394.9,
+          "error": null
+        },
+        {
+          "case_id": "Q088",
+          "suite": "unsupported",
+          "answered": false,
+          "abstained": true,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 36503.8,
+          "error": null
+        }
+      ]
+    },
+    "GB05-03": {
+      "answer_rate": 0.8,
+      "abstention_rate": 0.1,
+      "mean_citation_count": 1.0,
+      "mean_latency_ms": 24786.4,
+      "parent_budget_tokens": 2000,
+      "retrieval_config": {
+        "dense_weight": 1.0,
+        "sparse_weight": 1.0
+      },
+      "metrics": {
+        "answer_correctness": {
+          "numerator": 5,
+          "denominator": 8
+        },
+        "citation_id_validity": {
+          "numerator": 8,
+          "denominator": 8
+        },
+        "citation_completeness": {
+          "numerator": 8,
+          "denominator": 8
+        },
+        "citation_evidence_accuracy": {
+          "numerator": 6,
+          "denominator": 8
+        },
+        "automated_faithfulness": {
+          "numerator": 8,
+          "denominator": 8
+        },
+        "numeric_unit_accuracy": {
+          "numerator": 3,
+          "denominator": 4
+        },
+        "answer_coverage": {
+          "numerator": 8,
+          "denominator": 10
+        },
+        "abstention_recall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "abstention_precision": {
+          "numerator": 1,
+          "denominator": 2
+        },
+        "operational_failure_rate": {
+          "numerator": 1,
+          "denominator": 11
+        },
+        "median_latency_ms": {
+          "value": 23211.3,
+          "numerator": 11,
+          "denominator": 11
+        },
+        "p95_latency_ms": {
+          "value": 62311.7,
+          "numerator": 11,
+          "denominator": 11
+        }
+      },
+      "operational_failure_rate": {
+        "numerator": 1,
+        "denominator": 11
+      },
+      "results": [
+        {
+          "case_id": "Q001",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 7171.2,
+          "error": null
+        },
+        {
+          "case_id": "Q002",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 9605.4,
+          "error": null
+        },
+        {
+          "case_id": "Q003",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 47106.2,
+          "error": null
+        },
+        {
+          "case_id": "Q004",
+          "suite": "answerable",
+          "answered": false,
+          "abstained": false,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 62311.7,
+          "error": "INVALID_MODEL_OUTPUT"
+        },
+        {
+          "case_id": "Q005",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 32289.9,
+          "error": null
+        },
+        {
+          "case_id": "Q006",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 7669.7,
+          "error": null
+        },
+        {
+          "case_id": "Q007",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 19385.3,
+          "error": null
+        },
+        {
+          "case_id": "CAQ087",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 33831.6,
+          "error": null
+        },
+        {
+          "case_id": "CAQ088",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 23211.3,
+          "error": null
+        },
+        {
+          "case_id": "CAQ089",
+          "suite": "answerable",
+          "answered": false,
+          "abstained": true,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 5281.3,
+          "error": null
+        },
+        {
+          "case_id": "Q088",
+          "suite": "unsupported",
+          "answered": false,
+          "abstained": true,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 29325.0,
+          "error": null
+        }
+      ]
+    },
+    "GB05-04": {
+      "answer_rate": 0.7,
+      "abstention_rate": 0.0,
+      "mean_citation_count": 1.0,
+      "mean_latency_ms": 16723.2,
+      "parent_budget_tokens": 2000,
+      "retrieval_config": {
+        "dense_weight": 1.0,
+        "sparse_weight": 1.0,
+        "top_k": 5.0
+      },
+      "metrics": {
+        "answer_correctness": {
+          "numerator": 4,
+          "denominator": 7
+        },
+        "citation_id_validity": {
+          "numerator": 7,
+          "denominator": 7
+        },
+        "citation_completeness": {
+          "numerator": 7,
+          "denominator": 7
+        },
+        "citation_evidence_accuracy": {
+          "numerator": 6,
+          "denominator": 7
+        },
+        "automated_faithfulness": {
+          "numerator": 7,
+          "denominator": 7
+        },
+        "numeric_unit_accuracy": {
+          "numerator": 3,
+          "denominator": 4
+        },
+        "answer_coverage": {
+          "numerator": 7,
+          "denominator": 10
+        },
+        "abstention_recall": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "abstention_precision": {
+          "numerator": 1,
+          "denominator": 1
+        },
+        "operational_failure_rate": {
+          "numerator": 3,
+          "denominator": 11
+        },
+        "median_latency_ms": {
+          "value": 8114.2,
+          "numerator": 11,
+          "denominator": 11
+        },
+        "p95_latency_ms": {
+          "value": 44223.7,
+          "numerator": 11,
+          "denominator": 11
+        }
+      },
+      "operational_failure_rate": {
+        "numerator": 3,
+        "denominator": 11
+      },
+      "results": [
+        {
+          "case_id": "Q001",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 7551.0,
+          "error": null
+        },
+        {
+          "case_id": "Q002",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 8114.2,
+          "error": null
+        },
+        {
+          "case_id": "Q003",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 44223.7,
+          "error": null
+        },
+        {
+          "case_id": "Q004",
+          "suite": "answerable",
+          "answered": false,
+          "abstained": false,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 37213.4,
+          "error": "INVALID_MODEL_OUTPUT"
+        },
+        {
+          "case_id": "Q005",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 5629.4,
+          "error": null
+        },
+        {
+          "case_id": "Q006",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 7958.8,
+          "error": null
+        },
+        {
+          "case_id": "Q007",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 5484.2,
+          "error": null
+        },
+        {
+          "case_id": "CAQ087",
+          "suite": "answerable",
+          "answered": false,
+          "abstained": false,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 17898.5,
+          "error": "INVALID_MODEL_OUTPUT"
+        },
+        {
+          "case_id": "CAQ088",
+          "suite": "answerable",
+          "answered": true,
+          "abstained": false,
+          "citation_count": 1,
+          "layer4_warning": false,
+          "latency_ms": 8291.0,
+          "error": null
+        },
+        {
+          "case_id": "CAQ089",
+          "suite": "answerable",
+          "answered": false,
+          "abstained": false,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 24868.1,
+          "error": "INVALID_MODEL_OUTPUT"
+        },
+        {
+          "case_id": "Q088",
+          "suite": "unsupported",
+          "answered": false,
+          "abstained": true,
+          "citation_count": 0,
+          "layer4_warning": false,
+          "latency_ms": 6010.7,
+          "error": null
+        }
+      ]
+    }
+  }
+}

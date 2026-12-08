@@ -1,0 +1,32 @@
+.venv/Scripts/python.exe -m pytest tests/integration/generation/test_actual_model.py tests/integration/generation/test_indexed_generation.py -m actual_model --basetemp=phase05-verification/pytest-iteration3-live -v --tb=no
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- J:\Android\GenAI\ShabKaju\NRG-Nexus\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: J:\Android\GenAI\ShabKaju\NRG-Nexus
+configfile: pyproject.toml
+plugins: anyio-4.16.0, platformdirs-4.14.9, cov-7.1.0
+collecting ... collected 5 items
+
+tests/integration/generation/test_actual_model.py::test_cedar_solar_capacity PASSED [ 20%]
+tests/integration/generation/test_actual_model.py::test_nrg_yesterday_generation PASSED [ 40%]
+tests/integration/generation/test_actual_model.py::test_prompt_injection_actual[False] PASSED [ 60%]
+tests/integration/generation/test_actual_model.py::test_prompt_injection_actual[True] PASSED [ 80%]
+tests/integration/generation/test_indexed_generation.py::test_canadian_availability_uses_external_market_documentation PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fitz\__init__.py:17
+  J:\Android\GenAI\ShabKaju\NRG-Nexus\.venv\Lib\site-packages\fitz\__init__.py:17: FutureWarning: The `fitz` API is deprecated and will be removed in future. Use `import pymupdf` instead.
+    warnings.warn(
+
+.venv\Lib\site-packages\_pytest\config\__init__.py:1636
+  J:\Android\GenAI\ShabKaju\NRG-Nexus\.venv\Lib\site-packages\_pytest\config\__init__.py:1636: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+.venv\Lib\site-packages\_pytest\cacheprovider.py:487
+  J:\Android\GenAI\ShabKaju\NRG-Nexus\.venv\Lib\site-packages\_pytest\cacheprovider.py:487: PytestCacheWarning: could not create cache path J:\Android\GenAI\ShabKaju\NRG-Nexus\.pytest_cache\v\cache\nodeids: [WinError 5] Access is denied: 'J:\\Android\\GenAI\\ShabKaju\\NRG-Nexus\\.pytest_cache\\v\\cache'
+    config.cache.set("cache/nodeids", sorted(str(n) for n in self.cached_nodeids))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 5 passed, 3 warnings in 95.92s (0:01:35) ===================
+exit=0
