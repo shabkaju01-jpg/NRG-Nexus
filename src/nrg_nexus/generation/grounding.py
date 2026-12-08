@@ -1,8 +1,9 @@
 """Grounding checker — Layers 3 and 4.
 
 Layer 3: deterministic checks on answer length and citation presence.
-Layer 4: extractive support (advisory — answer is not discarded on failure).
+Layer 4: exact extractive support and an advisory substring diagnostic.
 """
+
 from __future__ import annotations
 
 import re
@@ -26,13 +27,12 @@ class GroundingChecker:
         (b) len(answer) <= 2048 — over-length records ERR-GEN-010
         (c) len(citations) >= 1 — zero triggers ABSTAIN_NO_CITATIONS upstream
 
-    Layer 4 check (FR-05-030, AC-05-029, AC-05-030):
-        Advisory — emits ERR-GEN-011 in warnings if no 50-char substring
-        of the answer appears in any cited context_text. Answer is kept.
+    Layer 4 checks (FR-05-030, FR-05-S02, FR-05-S03):
+        Requires a complete sentence or Markdown cell from cited evidence.
+        Emits advisory ERR-GEN-011 when the substring check fails.
 
-    Known limitation of Layer 4: paraphrasing by the model may cause false
-    failures (the substring is not present verbatim) or false passes
-    (coincidental overlapping text). Layer 4 is advisory, not blocking.
+    Exact extraction establishes source attribution. It does not establish
+    source truth or whether the quoted text answers the question.
     """
 
     _LAYER4_WINDOW = 50  # minimum substring length for extractive support check
@@ -91,6 +91,25 @@ class GroundingChecker:
                 for item in prompt_items
                 if item.child_chunk_id in cited_ids
             ]
+            # Whole sentences and complete Markdown cells are extractive units.
+            # A table definition can be a full claim even when the Markdown
+            # delimiters prevent the sentence splitter from isolating it.
+            cited_extracts = {
+                " ".join(sentence.split())
+                for context in cited_texts
+                for sentence in re.split(r"(?<=[.!?])\s+|\n+", context)
+                if sentence.strip()
+            }
+            for context in cited_texts:
+                for line in context.splitlines():
+                    row = line.strip()
+                    if row.startswith("|") and row.endswith("|"):
+                        cited_extracts.update(
+                            " ".join(cell.split())
+                            for cell in re.split(r"(?<!\\)\|", row[1:-1])
+                        )
+            if " ".join(answer.split()) not in cited_extracts:
+                failures.append(ErrorCode.FACTUAL_SUPPORT_MISSING.value)
 
             norm_answer = _normalize(answer)
             found = False
@@ -115,7 +134,7 @@ class GroundingChecker:
                 warnings.append(
                     f"{ErrorCode.EXTRACTIVE_SUPPORT_MISSING.value}:"
                     " no 50-character substring "
-                    "from the answer found in cited evidence (advisory — answer kept)"
+                    "from the answer found in cited evidence"
                 )
 
         return failures, warnings

@@ -4,10 +4,12 @@ import time
 import uuid
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any, Literal, Protocol
 
 from nrg_nexus.indexing.config import MODEL_LIMIT
-from nrg_nexus.indexing.models import ChildChunk
+from nrg_nexus.indexing.exceptions import ErrorCode as IndexErrorCode
+from nrg_nexus.indexing.exceptions import IndexingError
+from nrg_nexus.indexing.models import ChildChunk, ParentChunk
 
 from .config import RetrievalConfig
 from .context import ParentContextExpander
@@ -345,30 +347,28 @@ class RetrievalService:
         # 10. Parent context expansion
         t0 = time.perf_counter()
         expansion_env_error = False
-        try:
+        context_map: dict[str, str] = {}
+        if request.parent_budget_tokens:
             from nrg_nexus.indexing.embeddings.sentence_transformer import (
                 SnapshotTokenizer,
                 model_snapshot,
             )
 
-            snapshot = model_snapshot(self._ic.embedding)
-            snap_tokenizer = SnapshotTokenizer(snapshot)
-            expander = ParentContextExpander(
-                self._indexing_reader,
-                snap_tokenizer,
-                budget=request.parent_budget_tokens,
-            )
-            context_map, context_warnings = expander.expand(fused, generation_id)
-            warnings.extend(context_warnings)
-        except RetrievalError:
-            raise
-        except Exception as exc:
-            warnings.append(f"Parent expansion error: {exc}")
-            context_map = {}
-            # The expansion environment failed (e.g. model snapshot
-            # unavailable in CI). Mark so evidence building below can
-            # degrade to child text instead of excluding everything.
-            expansion_env_error = True
+            try:
+                snap_tokenizer = SnapshotTokenizer(model_snapshot(self._ic.embedding))
+            except IndexingError as exc:
+                if exc.code != IndexErrorCode.MODEL_NOT_AVAILABLE:
+                    raise
+                warnings.append("Parent context environment unavailable")
+                expansion_env_error = True
+            else:
+                expander = ParentContextExpander(
+                    self._indexing_reader,
+                    snap_tokenizer,
+                    budget=request.parent_budget_tokens,
+                )
+                context_map, context_warnings = expander.expand(fused, generation_id)
+                warnings.extend(context_warnings)
         stage_latencies["parent_expansion"] = (time.perf_counter() - t0) * 1000
 
         # Build evidence items
@@ -394,30 +394,33 @@ class RetrievalService:
                 continue
 
             # TD-020: When parent_budget_tokens > 0, expansion was requested.
-            # If child_id is absent from context_map, exclude the evidence item
-            # and add a warning — do not silently substitute chunk.text as parent
-            # context. When parent_budget_tokens == 0, context_map is empty and
-            # chunk.text is correct.
-            # Exception: if the expansion environment itself failed (model
-            # snapshot unavailable, e.g. CI without the HF cache), the
-            # context_map is empty for every child through no data-integrity
-            # fault. In that case fall back to chunk.text rather than dropping
-            # all evidence; the environment warning is already recorded.
-            if request.parent_budget_tokens > 0 and not expansion_env_error:
-                # expand=True: parent expansion was requested
-                context_text = context_map.get(child_id)
-                if context_text is None:
+            context_kind: Literal["parent", "child_only", "child_environment_fallback"]
+            if not request.parent_budget_tokens:
+                context_text = chunk.text
+                context_kind = "child_only"
+            elif expansion_env_error:
+                parent = ParentChunk.model_validate_json(
+                    self._indexing_reader.get_parent_chunk_payload(
+                        generation_id, chunk.parent_chunk_id
+                    )
+                )
+                if (parent.document_id, parent.version_id) != (
+                    chunk.document_id, chunk.version_id
+                ):
+                    raise RetrievalError(
+                        ErrorCode.PARENT_MISSING, "Parent identity mismatch"
+                    )
+                context_text = chunk.text
+                context_kind = "child_environment_fallback"
+            else:
+                parent_text = context_map.get(child_id)
+                if parent_text is None:
                     warnings.append(
-                        f"TD-020: child {child_id!r} excluded: no parent context"
-                        f" in context_map (parent expansion requested)"
+                        "TD-020: child excluded because parent context was unavailable"
                     )
                     continue
-            elif request.parent_budget_tokens > 0 and expansion_env_error:
-                # Expansion environment failed; serve validated child evidence
-                context_text = chunk.text
-            else:
-                # expand=False (parent_budget_tokens=0): use child text directly
-                context_text = chunk.text
+                context_text = parent_text
+                context_kind = "parent"
 
             cosine_dist = dense_map.get(child_id)
             bm25 = sparse_map.get(child_id)
@@ -428,6 +431,7 @@ class RetrievalService:
                     parent_chunk_id=chunk.parent_chunk_id,
                     child_text=chunk.text,
                     context_text=context_text,
+                    context_kind=context_kind,
                     rrf_score=rrf_score,
                     dense_rank=dense_rank,
                     sparse_rank=sparse_rank,

@@ -5,11 +5,13 @@ without custom encoders (NFR-05-015).
 
 Design reference: .kiro/specs/05-grounded-generation/design.md
 """
+
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from nrg_nexus.ingestion.models import SHA256, SourceType
+from nrg_nexus.retrieval.models import RetrievalResponse
 
 
 class GenerationRequest(BaseModel):
@@ -22,8 +24,7 @@ class GenerationRequest(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     query: str
-    # retrieval_response is typed as Any here to avoid a circular import at
-    # module load; callers pass a RetrievalResponse.
+    retrieval_response: RetrievalResponse
 
 
 class Citation(BaseModel):
@@ -71,6 +72,9 @@ class GenerationDiagnostics(BaseModel):
     evidence_count_used: int
     budget_omitted_count: int
     input_tokens_estimated: int
+    input_tokens_reported: int | None = None
+    input_token_strategy: str | None = None
+    deduplicated_parent_count: int = 0
     output_tokens_reported: int | None
     stage_latencies_ms: dict[str, float] = Field(default_factory=dict)
     grounding_failures: list[str] = Field(default_factory=list)

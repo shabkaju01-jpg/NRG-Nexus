@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 from nrg_nexus.indexing.models import ChildChunk, ParentChunk  # noqa: F401
@@ -21,7 +23,7 @@ class RetrievalRequest(BaseModel):
     rrf_k: int = Field(default=60, ge=10, le=200)
     dense_weight: float = Field(default=1.0, ge=0.0, le=1.0)
     sparse_weight: float = Field(default=1.0, ge=0.0, le=1.0)
-    parent_budget_tokens: int = Field(default=2000, ge=100, le=4000)
+    parent_budget_tokens: int = Field(default=2000, ge=0, le=4000)
     filters: RetrievalFilters = Field(default_factory=RetrievalFilters)
 
 
@@ -59,6 +61,9 @@ class EvidenceItem(BaseModel):
     # Content
     child_text: str
     context_text: str
+    context_kind: (
+        Literal["parent", "child_only", "child_environment_fallback"] | None
+    ) = None
     # Scores
     rrf_score: float
     dense_rank: int | None

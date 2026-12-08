@@ -3,14 +3,58 @@
 Selects evidence items within the 3328-token input budget.
 Sorts by descending rrf_score, never truncates an individual item (FR-05-009).
 """
+
 from __future__ import annotations
 
 from typing import Protocol
 
 from nrg_nexus.retrieval.models import EvidenceItem
 
-from .config import INPUT_BUDGET, NUM_PREDICT, SAFETY_MARGIN
+from .config import INPUT_BUDGET, NUM_PREDICT, SAFETY_MARGIN, GenerationConfig
 from .exceptions import ErrorCode, GenerationError
+from .prompt import PromptBuilder
+
+
+def select_prompt(
+    query: str, evidence: list[EvidenceItem], config: GenerationConfig
+) -> tuple[list[EvidenceItem], str, int, int]:
+    """Bound raw Qwen3 input by UTF-8 bytes plus a special-token allowance."""
+    limit = min(config.num_ctx, 4096) - config.num_predict - SAFETY_MARGIN
+    selected: list[EvidenceItem] = []
+    parent_contexts: set[tuple[str, str]] = set()
+    deduplicated = 0
+    prompt = ""
+    bound = 0
+    for item in sorted(evidence, key=lambda item: item.rrf_score, reverse=True):
+        parent_context = (item.parent_chunk_id, item.context_text)
+        if parent_context in parent_contexts:
+            deduplicated += 1
+            continue
+        body = PromptBuilder.build(query, [*selected, item])
+        if "<|" in body:
+            raise GenerationError(
+                ErrorCode.QUERY_INVALID, "Prompt contains a reserved marker"
+            )
+        candidate = (
+            "<|im_start|>user\n"
+            + body
+            + "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+        )
+        try:
+            candidate_bound = len(candidate.encode("utf-8")) + 4
+        except UnicodeError:
+            raise GenerationError(
+                ErrorCode.QUERY_INVALID, "Invalid prompt Unicode"
+            ) from None
+        if candidate_bound <= limit:
+            selected.append(item)
+            parent_contexts.add(parent_context)
+            prompt, bound = candidate, candidate_bound
+    if not selected:
+        raise GenerationError(
+            ErrorCode.BUDGET_EXHAUSTED, "No complete evidence block fits"
+        )
+    return selected, prompt, bound, deduplicated
 
 
 class _Tokenizer(Protocol):
@@ -36,7 +80,7 @@ class ContextBudgeter:
 
     def __init__(self, tokenizer: _Tokenizer) -> None:
         """Args:
-            tokenizer: SnapshotTokenizer instance with a count(text: str) -> int method.
+        tokenizer: SnapshotTokenizer instance with a count(text: str) -> int method.
         """
         self._tokenizer = tokenizer
 

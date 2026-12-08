@@ -3,26 +3,34 @@
 Uses NO extra dependencies (no httpx, requests, or aiohttp).
 Base URL is the IPv4 loopback constant; any other value raises ValueError.
 """
+
 from __future__ import annotations
 
 import json
 import urllib.error
 import urllib.request
+from threading import BoundedSemaphore
 from typing import Any
 
 from .config import OLLAMA_BASE_URL, GenerationConfig
 from .exceptions import ErrorCode, GenerationError
 
-# Allowed loopback prefixes (security: no configurable base URL, FR-05-012)
-_LOOPBACK_PREFIXES = (
-    "http://127.0.0.1:",
-    "http://localhost:",
-    "http://[::1]:",
-)
+_INFERENCE_SLOT = BoundedSemaphore(1)
+_MAX_RESPONSE_BYTES = 64 * 1024
+_ANSWER_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "answer": {"type": ["string", "null"]},
+        "citations": {"type": "array", "items": {"type": "integer"}},
+    },
+    "required": ["answer", "citations"],
+    "additionalProperties": False,
+}
 
 
-def _is_loopback(url: str) -> bool:
-    return any(url.startswith(p) for p in _LOOPBACK_PREFIXES)
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):  # type: ignore[no-untyped-def]
+        return None
 
 
 class OllamaProvider:
@@ -44,29 +52,99 @@ class OllamaProvider:
         skip_health_check: bool = False,
     ) -> None:
         """Args:
-            config: GenerationConfig; defaults to GenerationConfig().
-            base_url: Must be a loopback URL; raises ValueError otherwise.
-            skip_health_check: If True, skip the __init__ reachability check
-                (for unit tests that want to avoid the network call).
+        config: GenerationConfig; defaults to GenerationConfig().
+        base_url: Must be a loopback URL; raises ValueError otherwise.
+        skip_health_check: If True, skip the __init__ reachability check
+            (for unit tests that want to avoid the network call).
         """
-        if not _is_loopback(base_url):
+        if base_url != OLLAMA_BASE_URL:
             raise ValueError(
-                f"OllamaProvider base_url must be a loopback address;"
-                f" got {base_url!r}. "
+                "OllamaProvider base_url must be a loopback address;"
                 "ERR-GEN-016: provider config invalid."
             )
-        self._base_url = base_url.rstrip("/")
+        self._base_url = OLLAMA_BASE_URL
         self._config = config or GenerationConfig()
+        self._opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}), _NoRedirect()
+        )
 
         if not skip_health_check:
             self._check_reachability()
+            self._verify_tokenizer()
+
+    def _verify_tokenizer(self) -> None:
+        try:
+            metadata = self.model_info()["model_info"]
+            if (
+                metadata["general.architecture"] != "qwen3"
+                or metadata["tokenizer.ggml.model"] != "gpt2"
+                or metadata["tokenizer.ggml.pre"] != "qwen2"
+                or metadata["qwen3.context_length"] < self._config.num_ctx
+            ):
+                raise ValueError("Unexpected model metadata")
+        except (GenerationError, ValueError, TypeError, KeyError):
+            raise GenerationError(
+                ErrorCode.PROVIDER_CONFIG_INVALID,
+                "Qwen3 token accounting could not be verified",
+            ) from None
+
+    def model_info(self) -> dict[str, Any]:
+        request = urllib.request.Request(
+            f"{OLLAMA_BASE_URL}/api/show",
+            data=json.dumps({"model": self._config.model}).encode(),
+            headers={"Content-Type": "application/json"},
+        )
+        try:
+            with self._opener.open(
+                request, timeout=self._config.connect_timeout_s
+            ) as response:
+                body = response.read(1024 * 1024 + 1)
+            if len(body) > 1024 * 1024:
+                raise ValueError("Oversized model metadata")
+            info: dict[str, Any] = json.loads(body)
+            if not isinstance(info, dict):
+                raise ValueError("Unexpected model metadata")
+            return info
+        except urllib.error.HTTPError as exc:
+            raise GenerationError(
+                ErrorCode.OLLAMA_HTTP_ERROR, f"Ollama returned HTTP {exc.code}"
+            ) from None
+        except OSError:
+            raise GenerationError(
+                ErrorCode.OLLAMA_UNAVAILABLE, "Ollama unavailable"
+            ) from None
+        except (ValueError, RecursionError):
+            raise GenerationError(
+                ErrorCode.RESPONSE_PARSE_ERROR, "Invalid Ollama model metadata"
+            ) from None
+
+    def health(self) -> dict[str, Any]:
+        request = urllib.request.Request(f"{OLLAMA_BASE_URL}/api/tags")
+        try:
+            with self._opener.open(
+                request, timeout=self._config.connect_timeout_s
+            ) as response:
+                body = response.read(_MAX_RESPONSE_BYTES + 1)
+            if len(body) > _MAX_RESPONSE_BYTES:
+                raise ValueError("Oversized Ollama tags response")
+            models = json.loads(body)["models"]
+            found = any(model.get("name") == self._config.model for model in models)
+        except OSError:
+            raise GenerationError(
+                ErrorCode.OLLAMA_UNAVAILABLE, "Ollama unavailable"
+            ) from None
+        except (ValueError, KeyError, TypeError, AttributeError, RecursionError):
+            raise GenerationError(
+                ErrorCode.RESPONSE_PARSE_ERROR, "Invalid Ollama tags response"
+            ) from None
+        return {"reachable": True, "model_found": found, "models": models}
 
     def _check_reachability(self) -> None:
         """Verify Ollama is reachable within connect_timeout_s (FR-05-003)."""
         url = f"{self._base_url}/api/tags"
         req = urllib.request.Request(url, method="GET")
         try:
-            with urllib.request.urlopen(req, timeout=self._config.connect_timeout_s):
+            with self._opener.open(req, timeout=self._config.connect_timeout_s):
                 pass
         except OSError:
             raise GenerationError(
@@ -93,11 +171,13 @@ class OllamaProvider:
             "model": self._config.model,
             "prompt": prompt,
             "stream": False,
+            "raw": True,
+            "think": self._config.think,
+            "format": _ANSWER_SCHEMA,
             "options": {
                 "num_ctx": self._config.num_ctx,
                 "num_predict": self._config.num_predict,
                 "temperature": self._config.temperature,
-                "think": self._config.think,
             },
         }
         body = json.dumps(payload).encode("utf-8")
@@ -108,10 +188,16 @@ class OllamaProvider:
             headers={"Content-Type": "application/json"},
         )
         try:
-            with urllib.request.urlopen(
-                req, timeout=self._config.inference_timeout_s
-            ) as resp:
-                raw = resp.read()
+            with _INFERENCE_SLOT:
+                with self._opener.open(
+                    req, timeout=self._config.inference_timeout_s
+                ) as resp:
+                    if resp.status != 200:
+                        raise GenerationError(
+                            ErrorCode.OLLAMA_HTTP_ERROR,
+                            f"Ollama returned HTTP {resp.status}",
+                        )
+                    raw = resp.read(_MAX_RESPONSE_BYTES + 1)
         except TimeoutError:
             raise GenerationError(
                 ErrorCode.INFERENCE_TIMEOUT,
@@ -137,12 +223,29 @@ class OllamaProvider:
                 "Ollama connection failed",
             )
 
+        if len(raw) > _MAX_RESPONSE_BYTES:
+            raise GenerationError(
+                ErrorCode.RESPONSE_PARSE_ERROR, "Ollama response too large"
+            )
         try:
             parsed: dict[str, Any] = json.loads(raw)
-        except json.JSONDecodeError:
+        except (ValueError, RecursionError):
             raise GenerationError(
                 ErrorCode.RESPONSE_PARSE_ERROR,
                 "Ollama response body is not valid JSON",
             )
 
+        if (
+            not isinstance(parsed, dict)
+            or parsed.get("done") is not True
+            or parsed.get("done_reason") != "stop"
+            or not isinstance(parsed.get("response"), str)
+            or parsed.get("thinking") not in (None, "")
+            or type(parsed.get("eval_count")) is not int
+            or not 0 <= parsed["eval_count"] <= self._config.num_predict
+        ):
+            raise GenerationError(
+                ErrorCode.RESPONSE_PARSE_ERROR,
+                "Invalid or incomplete Ollama completion",
+            )
         return parsed

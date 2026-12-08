@@ -3,6 +3,7 @@
 Mirrors the RetrievalError style used in nrg_nexus.retrieval.exceptions.
 Error messages never include raw exception payloads, PII, or sensitive data.
 """
+
 from __future__ import annotations
 
 from enum import StrEnum
@@ -27,6 +28,8 @@ class ErrorCode(StrEnum):
     RETRIEVAL_RUN_MISSING = "ERR-GEN-014"
     UNEXPECTED_MODEL_KEYS = "ERR-GEN-015"
     PROVIDER_CONFIG_INVALID = "ERR-GEN-016"
+    FACTUAL_SUPPORT_MISSING = "ERR-GEN-017"
+    RETRIEVAL_INTEGRITY_FAILURE = "ERR-GEN-018"
 
 
 class GenerationError(Exception):

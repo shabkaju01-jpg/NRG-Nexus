@@ -4,6 +4,7 @@ Reports contain only metadata (FR-05-034, NFR-05-011):
   run_id, token counts, latencies, grounding status, citation IDs.
 They never contain context_text, prompt text, or raw model output.
 """
+
 from __future__ import annotations
 
 import json
@@ -28,7 +29,6 @@ class GenerationObserver:
 
     def __init__(self, report_dir: Path | str) -> None:
         self._report_dir = Path(report_dir)
-        self._report_dir.mkdir(parents=True, exist_ok=True)
 
     def record(self, response: GenerationResponse) -> None:
         """Write a JSON report for the given response.
@@ -52,6 +52,9 @@ class GenerationObserver:
             "evidence_count_used": response.diagnostics.evidence_count_used,
             "budget_omitted_count": response.diagnostics.budget_omitted_count,
             "input_tokens_estimated": response.diagnostics.input_tokens_estimated,
+            "input_tokens_reported": response.diagnostics.input_tokens_reported,
+            "input_token_strategy": response.diagnostics.input_token_strategy,
+            "deduplicated_parent_count": response.diagnostics.deduplicated_parent_count,
             "output_tokens_reported": response.diagnostics.output_tokens_reported,
             "stage_latencies_ms": response.diagnostics.stage_latencies_ms,
             "grounding_failures": response.diagnostics.grounding_failures,
@@ -64,11 +67,13 @@ class GenerationObserver:
         }
 
         try:
+            self._report_dir.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(report, indent=2), encoding="utf-8")
         except OSError:
             # Non-blocking — cannot mutate frozen response; caller sees ERR-GEN-013
             # in warnings if added before freezing. Log to stderr minimally.
             import sys
+
             print(
                 f"{ErrorCode.REPORT_WRITE_FAILURE.value}:"
                 f" could not write report to {path}",

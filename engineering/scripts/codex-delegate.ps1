@@ -1,4 +1,4 @@
-#!/usr/bin/env pwsh
+﻿#!/usr/bin/env pwsh
 # codex-delegate.ps1
 # Kiro calls this to hand an implementation task to Codex exec.
 # Usage: .\codex-delegate.ps1 -Phase <id> -SpecDir <path> -OutputLog <path>
@@ -9,9 +9,9 @@ param(
     [Parameter(Mandatory)][string]$Phase,          # e.g. "04-hybrid-retrieval"
     [Parameter(Mandatory)][string]$SpecDir,         # absolute path to .kiro/specs/<phase>
     [string]$OutputLog  = "",                       # optional path to write Codex last-message
-    [string]$Sandbox    = "workspace-write",        # codex sandbox mode
-    [string]$RepoRoot   = $PSScriptRoot -replace '\\engineering\\scripts$', ''
+    [string]$Sandbox    = "workspace-write"        # codex sandbox mode
 )
+$RepoRoot = $PSScriptRoot -replace '\\engineering\\scripts$', ''
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
@@ -90,7 +90,6 @@ $codexArgs = @(
     "exec",
     "--cd", $RepoRoot,
     "--sandbox", $Sandbox,
-    "--approve-for-me",
     "--output-last-message", $OutputLog,
     "-"   # read prompt from stdin
 )
