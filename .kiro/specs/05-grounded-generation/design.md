@@ -1,5 +1,27 @@
 # Design: Phase 05 — Grounded Generation
 
+> **Stabilization note (2026-12-08):** This design document reflects the
+> original Phase 05 implementation (specification commit 002dec7). Several
+> design decisions were weakened or omitted relative to the master orchestration
+> mandate. Supplemental requirements in `stabilization-requirements.md`
+> (FR-05-S01..S11) prevail where they conflict with this document.
+> Key changes from stabilization:
+> - **Context budget (§ Context budgeting):** SnapshotTokenizer counts for
+>   context_text only are superseded by FR-05-S01; a conservative UTF-8 +
+>   special-token upper bound covering the complete serialized prompt is used,
+>   compared against Ollama `prompt_eval_count`. ADR 0014 amended accordingly.
+> - **Grounding layers (§ Grounding layers):** Layer 4 advisory behavior is
+>   superseded by FR-05-S02; fail-closed extractive support replaces the
+>   50-char advisory heuristic (retained as informational diagnostic only).
+>   ADR 0016 amended accordingly.
+> - **Ollama adapter (§ Module structure, § Ollama configuration):**
+>   `providers/ollama.py` was identified as a duplicate; the single
+>   authoritative adapter now targets `/api/generate`; `providers/ollama.py`
+>   is a re-export. `think=False` is placed at the request top level, proven
+>   by captured outbound payload. ADR 0017 records the consolidation decision.
+> - **Phase 06 handoff contract:** Remains stable; `GenerationResponse` schema
+>   is unchanged.
+
 ## Component architecture
 
 ```

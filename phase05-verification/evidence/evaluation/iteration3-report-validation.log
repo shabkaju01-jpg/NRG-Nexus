@@ -1,0 +1,6 @@
+PowerShell ConvertFrom-Json on data/reports/generation/benchmark_20261208T051727Z.json, Get-FileHash phase05-verification/evidence/evaluation/development.json and Compare-Object for case IDs
+fixture_sha256=882A05C27CA76A69C2E9414486182B1DFB35B2DA64E007BBC0C05F23AEBA8404; 4 variants x 11 cases; exit=0
+| GB05-01 | 7/10 | 8/10 | 4/7 | 5/8 | 3/11 | 2/11 |
+| GB05-02 | 6/10 | 6/10 | 3/6 | 3/6 | 3/11 | 3/11 |
+| GB05-03 | 7/10 | 8/10 | 4/7 | 5/8 | 2/11 | 1/11 |
+| GB05-04 | 6/10 | 7/10 | 3/6 | 4/7 | 4/11 | 3/11 |

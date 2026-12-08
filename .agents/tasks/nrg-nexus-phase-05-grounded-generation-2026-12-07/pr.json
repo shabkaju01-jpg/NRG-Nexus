@@ -1,0 +1,8 @@
+{
+  "number": 13,
+  "url": "https://github.com/shabkaju01-jpg/NRG-Nexus/pull/13",
+  "sha": "d5b6ec1c5a79ea283b00771b4356ba1cea0db6d1",
+  "title": "Phase 05 — Grounded Generation and Local Ollama Integration",
+  "branch": "feat/phase-05-grounded-generation",
+  "base": "develop"
+}

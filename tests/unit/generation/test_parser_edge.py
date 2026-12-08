@@ -1,4 +1,5 @@
 """Additional parser tests for edge cases and coverage."""
+
 from __future__ import annotations
 
 import pytest
@@ -58,9 +59,10 @@ def test_parser_nested_escape_in_json():
     assert cits == [1]
 
 
-def test_parser_float_citation_converts():
-    """Float that equals an int (e.g. 2.0) is treated as integer."""
+def test_parser_rejects_integral_float_citation():
+    """A JSON float is invalid even when its numeric value is integral."""
     parser = ResponseParser()
     raw = '{"answer": "test", "citations": [2.0]}'
-    _, cits, _, _ = parser.parse(raw)
-    assert cits == [2]
+    _, cits, _, warnings = parser.parse(raw)
+    assert cits == []
+    assert warnings and warnings[0].startswith("ERR-GEN-009")

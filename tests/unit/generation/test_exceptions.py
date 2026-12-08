@@ -1,4 +1,5 @@
 """Tests for GenerationError exception class."""
+
 from __future__ import annotations
 
 from nrg_nexus.generation.exceptions import ErrorCode, GenerationError
@@ -39,8 +40,6 @@ def test_error_context_default_empty():
 
 def test_all_error_codes_have_values():
     """All error codes have correct ERR-GEN-NNN format."""
-    for code in ErrorCode:
-        assert code.value.startswith("ERR-GEN-")
-        # Extract number and verify it's 1-16
-        num = int(code.value.split("-")[2])
-        assert 1 <= num <= 16
+    assert {code.value for code in ErrorCode} == {
+        f"ERR-GEN-{number:03}" for number in range(1, 19)
+    }

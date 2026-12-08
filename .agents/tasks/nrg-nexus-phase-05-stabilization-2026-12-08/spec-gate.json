@@ -1,0 +1,51 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "MEDIUM",
+      "location": "docs/TECHNICAL_DEBT.md TD-022 vs spec-deviation-register.md D-08; stabilization-requirements.md FR-05-S04",
+      "problem": "TD-022 in TECHNICAL_DEBT.md still records the false claim 'providers/ollama.py correctly passes think at top level' (source line 116 nests it in options{}), contradicting the corrected D-08. P05-04's mandate is to resolve TD-022, but the spec requires debt-disposition updates on evidence only for TD-019/020 (AC-S39); nothing requires correcting or closing the TD-022 entry, so the contradictory record survives the stabilization run.",
+      "fix": "Add AC-S47 to FR-05-S04: TD-022's TECHNICAL_DEBT.md entry is corrected on captured-payload evidence (false claim removed, verified placement recorded, entry closed or reclassified); add it to the D-08/FR-05-S04 verification-map row."
+    },
+    {
+      "id": 2,
+      "severity": "NIT",
+      "location": "stabilization-requirements.md FR-05-S01 / AC-S01",
+      "problem": "effective_context_limit and reserved_output_tokens are used as free variables and never defined numerically; a coder could reuse the weakened 3328 evidence budget or assume the model's full 262144-token window.",
+      "fix": "Define in FR-05-S01: effective_context_limit = configured num_ctx (4096 per ADR 0014), reserved_output_tokens = num_predict (512), safety margin 256; any change is recorded with rationale."
+    },
+    {
+      "id": 3,
+      "severity": "NIT",
+      "location": "stabilization-requirements.md AC-S46",
+      "problem": "The 180 s bound equals the default inference_timeout_s (config.py); the spec does not state that raising the timeout without fixing the underlying cause is not acceptance, nor that an unmet bound after repair is a recorded blocker.",
+      "fix": "Append to AC-S46: satisfying this AC by raising inference_timeout_s without fixing the underlying cause is not acceptance; if 180 s remains unmet after the think-placement repair, record it as a blocker."
+    },
+    {
+      "id": 4,
+      "severity": "NIT",
+      "location": "spec-deviation-register.md D-09",
+      "problem": "D-09's body cites AC-S20..AC-S24 while the summary table lists AC-S20..AC-S23 and assigns AC-S24 to D-07; internal inconsistency.",
+      "fix": "Change D-09's body to AC-S20..AC-S23, noting AC-S24 belongs to D-07."
+    },
+    {
+      "id": 5,
+      "severity": "NIT",
+      "location": "stabilization-requirements.md, open decisions, evaluation split design",
+      "problem": "The split-design open decision lacks a conservative default, unlike the other documented decisions.",
+      "fix": "Append: if held-out splitting is CPU-infeasible, the conservative default is development-only evaluation with the held-out deferral recorded as a blocker; never claim a held-out result."
+    }
+  ],
+  "priorFindings": [
+    {"id": 1, "severity": "HIGH", "disposition": "Closed"},
+    {"id": 2, "severity": "MEDIUM", "disposition": "Closed"},
+    {"id": 3, "severity": "MEDIUM", "disposition": "Closed"},
+    {"id": 4, "severity": "NIT", "disposition": "Closed"},
+    {"id": 5, "severity": "MEDIUM", "disposition": "Closed"},
+    {"id": 6, "severity": "NIT", "disposition": "Closed"},
+    {"id": 7, "severity": "NIT", "disposition": "Closed"},
+    {"id": 8, "severity": "NIT", "disposition": "Closed"}
+  ],
+  "reviewDoc": "j:/Android/GenAI/ShabKaju/NRG-Nexus/.agents/tasks/nrg-nexus-phase-05-stabilization-2026-12-08/spec-review.md"
+}

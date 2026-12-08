@@ -3,6 +3,7 @@
 Extracts the first valid JSON object from model output, strips markdown code
 fences, validates schema (Layer 1), and handles abstention cases.
 """
+
 from __future__ import annotations
 
 import json
@@ -67,7 +68,7 @@ class ResponseParser:
     """
 
     def parse(
-        self, raw_text: str
+        self, raw_text: str, *, strict: bool = False
     ) -> tuple[str | None, list[int], str | None, list[str]]:
         """Parse model output into (answer, citations, abstention_reason, warnings).
 
@@ -88,18 +89,20 @@ class ResponseParser:
         warnings: list[str] = []
 
         # Extract first JSON object
-        json_str = _extract_json_object(raw_text)
+        json_str = raw_text if strict else _extract_json_object(raw_text)
 
         try:
-            obj: dict[str, object] = json.loads(json_str)
-        except json.JSONDecodeError:
+            obj: dict[str, object] = json.loads(
+                json_str, object_pairs_hook=_unique_keys
+            )
+        except (ValueError, RecursionError):
             raise GenerationError(
                 ErrorCode.RESPONSE_PARSE_ERROR,
                 "Extracted JSON object is not valid JSON",
             )
 
         # Layer 1: Schema validation (FR-05-027, AC-05-025, AC-05-026)
-        if "answer" not in obj:
+        if not isinstance(obj, dict) or "answer" not in obj:
             raise GenerationError(
                 ErrorCode.SCHEMA_VALIDATION_FAILURE,
                 "Model response missing required key 'answer'",
@@ -129,9 +132,7 @@ class ResponseParser:
         expected_keys = {"answer", "citations"}
         extra_keys = set(obj.keys()) - expected_keys
         if extra_keys:
-            warnings.append(
-                f"ERR-GEN-015: unexpected model response keys: {sorted(extra_keys)}"
-            )
+            warnings.append("ERR-GEN-015: unexpected model response keys")
 
         # Handle abstention cases (FR-05-026, FR-05-031b/c)
         answer: str | None = answer_raw
@@ -148,11 +149,16 @@ class ResponseParser:
         for val in citations_raw:
             if isinstance(val, int) and not isinstance(val, bool):
                 citations.append(val)
-            elif isinstance(val, float) and val == int(val):
-                citations.append(int(val))
             else:
-                warnings.append(
-                    f"ERR-GEN-009: non-integer citation value discarded: {val!r}"
-                )
+                warnings.append("ERR-GEN-009: non-integer citation value discarded")
 
         return answer, citations, abstention_reason, warnings
+
+
+def _unique_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON key")
+        result[key] = value
+    return result

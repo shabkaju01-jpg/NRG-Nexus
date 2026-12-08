@@ -1,6 +1,53 @@
 # ADR 0014 — Context budgeting strategy
 
-Status: Accepted (Phase 05)
+Status: Amended (Phase 05 stabilization, 2026-12-08)
+
+> **Stabilization amendment:** The original decision counted only
+> `context_text` via the MiniLM `SnapshotTokenizer`, which does not correspond
+> to the Qwen3 tokenizer and omitted system instructions, question, evidence
+> identifiers, JSON instructions, chat template overhead, and special tokens
+> from the budget calculation. This was deviation D-01 in the stabilization
+> register. The amendment below records the corrected strategy; the original
+> rationale for `num_ctx=4096`, `num_predict=512`, safety margin 256, and the
+> whole-item selection algorithm remains unchanged.
+
+## Stabilization amendment — Qwen-compatible token accounting (FR-05-S01)
+
+**Tokenizer strategy:** Conservative UTF-8 byte count plus fixed special-token
+overhead, applied to the complete serialized prompt (system instructions,
+question, evidence text, evidence identifiers, JSON instructions, chat template
+wrapper). This strategy never treats MiniLM SnapshotTokenizer counts as exact
+Qwen3 token counts; it provides a demonstrably conservative upper bound.
+
+**Parameters (from installed Ollama Qwen3 4B, verified):**
+
+```
+effective_context_limit = num_ctx = 4096        (ADR 0014 unchanged)
+reserved_output_tokens  = num_predict = 512     (ADR 0014 unchanged)
+safety_margin           = 256                   (ADR 0014 unchanged)
+complete_input_budget   = 4096 - 512 - 256 = 3328 tokens (conservative bound)
+```
+
+Changing any of these values requires updating this ADR with rationale.
+
+**Invariant:** `complete_input_tokens + reserved_output_tokens + safety_margin <= 4096`
+where `complete_input_tokens` covers the complete serialized prompt under the
+conservative upper-bound strategy.
+
+**Fail-closed:** when safe token accounting cannot be established (e.g., model
+identity unavailable), the call fails with a typed error before any Ollama
+request is sent.
+
+**Evidence:** Controlled Cedar probe estimated 960 tokens; Ollama reported 208
+`prompt_eval_count` (conservative estimate exceeds actual as expected).
+Indexed Cedar: estimate 3,119, actual 1,055. Indexed Canadian: estimate 3,224,
+actual 747. All actuals below the conservative bound in every case.
+See `.agents/tasks/nrg-nexus-phase-05-stabilization-2026-12-08/evidence/token-counts/comparison.md`.
+
+**MiniLM counts:** retained only for the context_text partial count used by
+ContextBudgeter's item-selection loop; never used as the safety decision
+against the Qwen3 context limit.
+
 
 ## Context
 

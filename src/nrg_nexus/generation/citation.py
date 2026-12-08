@@ -3,6 +3,7 @@
 Builds Citation objects from EvidenceItem application state only.
 No field from the model's text output is used (NFR-05-007, FR-05-021).
 """
+
 from __future__ import annotations
 
 from nrg_nexus.retrieval.models import EvidenceItem
@@ -42,12 +43,12 @@ class CitationMapper:
         citations: list[Citation] = []
 
         for idx in citations_raw:
+            if type(idx) is not int:
+                warnings.append(ErrorCode.CITATION_NON_INTEGER.value)
+                continue
             # Validate range (FR-05-020, AC-05-016)
             if not (1 <= idx <= len(prompt_items)):
-                warnings.append(
-                    f"{ErrorCode.CITATION_OUT_OF_RANGE.value}: citation index {idx}"
-                    f" is out of range (valid: 1..{len(prompt_items)}); discarded"
-                )
+                warnings.append(ErrorCode.CITATION_OUT_OF_RANGE.value)
                 continue
 
             item = prompt_items[idx - 1]

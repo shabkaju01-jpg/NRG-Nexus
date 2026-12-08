@@ -362,3 +362,94 @@ Phase 05 review outcome: exactly one consolidated Codex review. Review verdict: 
 3 findings: AF-01 (MINOR — CLI think parameter placement; non-blocking), AF-02 (INFO —
 acceptance script used wrong subcommand names), AF-03 (INFO — pre-existing chromadb CVEs).
 0 blocking findings.
+
+## Phase 05 stabilization (2026-12-08)
+
+Branch `fix/phase-05-stabilization`, gate APPROVED. 12 deviations from the master
+orchestration mandate were registered (D-01..D-12) and restored as supplemental
+FR-05-S01..S11. No historical ID was renumbered.
+
+**Stabilization results:**
+
+| Check | Result |
+|---|---|
+| Full offline regression | 585 passed, 2 skipped, 0 failed |
+| Generation coverage | 90.24% (--cov-fail-under=85) |
+| Actual-model tests | 5 passed (Ollama 0.40.21, qwen3:4b 359d7dd4bcda) |
+| CLI human-readable | exit 0, 139.97 s |
+| CLI JSON | exit 0, 114.37 s |
+| ruff | 0 violations |
+| mypy | 0 errors |
+| Development evaluation | 4 variants × 11 cases, all metrics with numerators/denominators |
+
+**Supplemental AC dispositions (AC-S01..S46):**
+
+| AC | Disposition | Evidence pointer |
+|---|---|---|
+| AC-S01 | PASS | token-counts/comparison.md |
+| AC-S02 | PASS | targeted-tests-P05-01.md |
+| AC-S03 | PASS | token-counts/comparison.md |
+| AC-S04 | PASS | targeted-tests-P05-01.md |
+| AC-S05 | PASS | targeted-tests-P05-01.md |
+| AC-S06 | PASS | targeted-tests-P05-02.md |
+| AC-S07 | PASS | targeted-tests-P05-02.md |
+| AC-S08 | PASS | targeted-tests-P05-02.md |
+| AC-S09 | PASS | targeted-tests-P05-02.md |
+| AC-S10 | PASS | targeted-tests-P05-02.md |
+| AC-S11 | PASS | targeted-tests-P05-03.md |
+| AC-S12 | PASS | targeted-tests-P05-03.md |
+| AC-S13 | PASS | targeted-tests-P05-03.md |
+| AC-S14 | PASS | targeted-tests-P05-03.md |
+| AC-S15 | PASS | targeted-tests-P05-04.md |
+| AC-S16 | PASS | outbound-payloads/ |
+| AC-S17 | PASS | targeted-tests-P05-04.md |
+| AC-S18 | PASS | cli-runs.md |
+| AC-S19 | PASS | targeted-tests-P05-04.md |
+| AC-S20 | PASS | actual-model.md |
+| AC-S21 | PASS | actual-model.md |
+| AC-S22 | PASS | actual-model.md |
+| AC-S23 | PASS | actual-model.md |
+| AC-S24 | PASS | actual-model.md |
+| AC-S25 | PASS | evaluation/development-run.md |
+| AC-S26 | PASS | evaluation/development-run.md |
+| AC-S27 | PASS | evaluation/development-run.md |
+| AC-S28 | PASS | evaluation/development-run.md |
+| AC-S29 | PARTIAL | Held-out awaits Kiro threshold confirmation |
+| AC-S30 | PASS | targeted-tests-P05-06.md |
+| AC-S31 | PASS | targeted-tests-P05-07.md |
+| AC-S32 | PASS | targeted-tests-P05-07.md |
+| AC-S33 | PASS | targeted-tests-P05-07.md |
+| AC-S34 | PASS | targeted-tests-P05-08.md |
+| AC-S35 | PASS | targeted-tests-P05-08.md |
+| AC-S36 | PASS | targeted-tests-P05-08.md |
+| AC-S37 | PASS | td-019-020.md |
+| AC-S38 | PASS | td-019-020.md |
+| AC-S39 | PASS | td-019-020.md |
+| AC-S40 | PASS | security/recheck-transport.log |
+| AC-S41 | PASS | targeted-tests-P05-10.md |
+| AC-S42 | PARTIAL | Fresh pip-audit blocked (no-network scope) |
+| AC-S43 | PASS | coverage.md, final-regression.log |
+| AC-S44 | PARTIAL | Held-out evaluation awaits threshold confirmation |
+| AC-S45 | PASS | reconciliation.md |
+| AC-S46 | PASS | cli-runs.md |
+
+AC-S summary: 43 PASS, 3 PARTIAL (AC-S29, AC-S42, AC-S44), 0 FAIL.
+
+**Deviation dispositions:**
+
+| Deviation | Description | Resolution |
+|---|---|---|
+| D-01 | Qwen token accounting | RESOLVED — conservative UTF-8 upper bound; prompt_eval_count comparison |
+| D-02 | Claim-level factual support | RESOLVED — fail-closed extractive support |
+| D-03 | Mandatory rejection / fail-closed | RESOLVED — blocking validation enforced |
+| D-04 | Evidence freshness | RESOLVED — registry checks implemented |
+| D-05 | Strict source governance | RESOLVED — conservative extractive design |
+| D-06 | Comprehensive evaluation | RESOLVED (development); held-out PARTIAL |
+| D-07 | Indexed-corpus E2E via CLI | RESOLVED — both CLI modes pass on indexed corpus |
+| D-08 | Duplicate providers / TD-022 | RESOLVED — single adapter; think at top level; TD-022 closed |
+| D-09 | Weak actual-model assertions | RESOLVED — 5 corrected assertions pass |
+| D-10 | TD-019/TD-020 verification | RESOLVED — boundary verification and fallback distinction complete |
+| D-11 | Security/privacy omissions | RESOLVED — report redaction, transport checks pass |
+| D-12 | Acceptance reconciliation | RESOLVED — 52/3 reconciled criterion-by-criterion |
+
+

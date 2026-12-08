@@ -2,6 +2,7 @@
 
 Ollama HTTP calls are mocked throughout; no live Ollama required.
 """
+
 from __future__ import annotations
 
 import uuid
@@ -10,6 +11,7 @@ from unittest.mock import MagicMock
 import pytest
 
 from nrg_nexus.generation.config import GenerationConfig
+from nrg_nexus.generation.integrity import EvidenceIntegrity
 from nrg_nexus.generation.ollama import OllamaProvider
 from nrg_nexus.ingestion.models import SourceType
 from nrg_nexus.retrieval.models import (
@@ -55,18 +57,20 @@ def make_evidence_item(
     )
 
 
-def make_retrieval_response(evidence_items=None, run_id=None) -> RetrievalResponse:
+def make_retrieval_response(
+    evidence_items=None, run_id=None, *, query="test?"
+) -> RetrievalResponse:
     if run_id is None:
         run_id = str(uuid.uuid4())
     if evidence_items is None:
         evidence_items = [make_evidence_item()]
     return RetrievalResponse(
-        request=RetrievalRequest(query="test"),
+        request=RetrievalRequest(query=query),
         evidence=evidence_items,
         diagnostics=RetrievalDiagnostics(
             run_id=run_id,
-            query_original="test",
-            query_normalized="test",
+            query_original=query,
+            query_normalized=query.casefold(),
             top_k=10,
             dense_hits=1,
             sparse_hits=1,
@@ -80,6 +84,7 @@ def make_retrieval_response(evidence_items=None, run_id=None) -> RetrievalRespon
 
 class FakeTokenizer:
     """Returns 10 tokens for any text."""
+
     def count(self, text: str) -> int:
         return 10
 
@@ -104,3 +109,8 @@ def retrieval_response() -> RetrievalResponse:
 @pytest.fixture
 def empty_retrieval_response() -> RetrievalResponse:
     return make_retrieval_response(evidence_items=[])
+
+
+def controlled_integrity():
+    """Fixture evidence has no entry in the published corpus."""
+    return MagicMock(spec=EvidenceIntegrity)

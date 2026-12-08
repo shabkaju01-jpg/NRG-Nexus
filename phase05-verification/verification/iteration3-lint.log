@@ -1,0 +1,3 @@
+.venv/Scripts/python.exe -m ruff check src/nrg_nexus/generation tests/unit/generation tests/integration/generation tests/acceptance
+All checks passed!
+exit=0

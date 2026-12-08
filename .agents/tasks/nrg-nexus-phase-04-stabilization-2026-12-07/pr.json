@@ -1,0 +1,8 @@
+{
+  "url": "https://github.com/shabkaju01-jpg/NRG-Nexus/pull/10",
+  "number": 10,
+  "title": "Phase 04 — Stabilization: fingerprint compatibility, filter parity, snapshot consistency, quality gates",
+  "head": "feat/phase-04-stabilization",
+  "base": "develop",
+  "state": "open"
+}

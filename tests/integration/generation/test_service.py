@@ -1,4 +1,5 @@
 """Integration tests for GenerationService — AC-05-031..039, AC-05-055."""
+
 from __future__ import annotations
 
 import json
@@ -8,14 +9,14 @@ from nrg_nexus.generation.config import GenerationConfig
 from nrg_nexus.generation.service import GenerationService
 
 from .conftest import (
-    FakeTokenizer,
+    controlled_integrity,
     make_evidence_item,
     make_mock_ollama,
     make_retrieval_response,
 )
 
 _VALID_RESPONSE = json.dumps(
-    {"answer": "Cedar Solar capacity is 150 MW.", "citations": [1]}
+    {"answer": "Cedar Solar has an installed capacity of 150 MW.", "citations": [1]}
 )
 
 
@@ -26,7 +27,7 @@ def _make_service(ollama_response: dict, tmp_path: Path, evidence_items=None):
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     return svc, retrieval_resp
 
@@ -39,7 +40,7 @@ def test_empty_evidence_returns_abstain_no_evidence(tmp_path):
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     resp = svc.generate("test?", retrieval_resp)
     assert resp.answer is None
@@ -91,7 +92,10 @@ def test_valid_response_with_citation(tmp_path):
     good_resp = {"response": _VALID_RESPONSE}
     svc, retrieval_resp = _make_service(good_resp, tmp_path)
     resp = svc.generate("test?", retrieval_resp)
-    assert resp.answer == "Cedar Solar capacity is 150 MW."
+    assert (
+        resp.answer
+        == "Synthetic dataset excerpt: Cedar Solar has an installed capacity of 150 MW."
+    )
     assert len(resp.citations) == 1
     assert resp.abstention_reason is None
 
@@ -99,14 +103,21 @@ def test_valid_response_with_citation(tmp_path):
 def test_citation_child_chunk_id_matches(tmp_path):
     """AC-05-037: citations[0].child_chunk_id matches prompt_items[0].child_chunk_id."""
     item = make_evidence_item(child_chunk_id="chunk-xyz")
-    good_resp = {"response": json.dumps({"answer": "Answer.", "citations": [1]})}
+    good_resp = {
+        "response": json.dumps(
+            {
+                "answer": "Cedar Solar has an installed capacity of 150 MW.",
+                "citations": [1],
+            }
+        )
+    }
     provider = make_mock_ollama(good_resp)
     retrieval_resp = make_retrieval_response([item])
     svc = GenerationService(
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     resp = svc.generate("test?", retrieval_resp)
     assert len(resp.citations) == 1
@@ -120,7 +131,12 @@ def test_stage_latencies_keys_present(tmp_path):
     resp = svc.generate("test?", retrieval_resp)
     keys = resp.diagnostics.stage_latencies_ms
     for required_key in (
-        "budget", "prompt_build", "inference", "parse", "grounding", "total"
+        "budget",
+        "prompt_build",
+        "inference",
+        "parse",
+        "grounding",
+        "total",
     ):
         assert required_key in keys, f"Missing key: {required_key}"
 
@@ -128,17 +144,28 @@ def test_stage_latencies_keys_present(tmp_path):
 def test_evidence_count_in_and_used(tmp_path):
     """AC-05-039: evidence_count_in and evidence_count_used are correct."""
     items = [
-        make_evidence_item(child_chunk_id=f"c{i}", content_sha256=chr(97 + i) * 64)
+        make_evidence_item(
+            child_chunk_id=f"c{i}",
+            parent_chunk_id=f"parent-{i}",
+            content_sha256=chr(97 + i) * 64,
+        )
         for i in range(3)
     ]
-    good_resp = {"response": json.dumps({"answer": "Answer.", "citations": [1]})}
+    good_resp = {
+        "response": json.dumps(
+            {
+                "answer": "Cedar Solar has an installed capacity of 150 MW.",
+                "citations": [1],
+            }
+        )
+    }
     provider = make_mock_ollama(good_resp)
     retrieval_resp = make_retrieval_response(items)
     svc = GenerationService(
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     resp = svc.generate("test?", retrieval_resp)
     assert resp.diagnostics.evidence_count_in == 3
@@ -149,14 +176,21 @@ def test_content_sha256_matches_evidence_item(tmp_path):
     """AC-05-055: citations[*].content_sha256 matches EvidenceItem.content_sha256."""
     sha = "d" * 64
     item = make_evidence_item(child_chunk_id="c1", content_sha256=sha)
-    good_resp = {"response": json.dumps({"answer": "Answer.", "citations": [1]})}
+    good_resp = {
+        "response": json.dumps(
+            {
+                "answer": "Cedar Solar has an installed capacity of 150 MW.",
+                "citations": [1],
+            }
+        )
+    }
     provider = make_mock_ollama(good_resp)
     retrieval_resp = make_retrieval_response([item])
     svc = GenerationService(
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     resp = svc.generate("test?", retrieval_resp)
     assert len(resp.citations) == 1
@@ -179,3 +213,42 @@ def test_report_written_after_generate(tmp_path):
     run_id = resp.diagnostics.run_id
     report_path = report_dir / f"generation_{run_id}.json"
     assert report_path.exists()
+
+def test_corrective_attempt_uses_same_evidence_and_recovers(tmp_path):
+    svc, retrieval = _make_service({}, tmp_path)
+    provider = svc._get_ollama()
+    provider.generate.side_effect = [
+        {"response": '{"answer": "Cedar Solar has 999 MW.", "citations":[1]}'},
+        {"response": _VALID_RESPONSE},
+    ]
+
+    response = svc.generate("test?", retrieval)
+
+    assert response.answer == (
+        "Synthetic dataset excerpt: Cedar Solar has an installed capacity of 150 MW."
+    )
+    assert response.citations[0].child_chunk_id == retrieval.evidence[0].child_chunk_id
+    assert provider.generate.call_count == 2
+    first, second = [call.args[0] for call in provider.generate.call_args_list]
+    assert first.split("Evidence:", 1)[1] == second.split("Evidence:", 1)[1]
+    retry_bound = len(second.encode("utf-8")) + 4
+    assert response.diagnostics.input_tokens_estimated == retry_bound
+    assert not response.diagnostics.grounding_failures
+
+
+def test_corrective_abstention_does_not_hide_invalid_output(tmp_path):
+    svc, retrieval = _make_service({}, tmp_path)
+    provider = svc._get_ollama()
+    provider.generate.side_effect = [
+        {"response": "invalid private output"},
+        {"response": '{"answer":null,"citations":[]}'},
+    ]
+
+    response = svc.generate("test?", retrieval)
+
+    assert provider.generate.call_count == 2
+    assert response.answer is None
+    assert response.citations == []
+    assert response.abstention_reason == "ABSTAIN_SCHEMA_FAILURE"
+    assert response.diagnostics.grounding_failures == ["ERR-GEN-003"]
+    assert "invalid private output" not in response.model_dump_json()

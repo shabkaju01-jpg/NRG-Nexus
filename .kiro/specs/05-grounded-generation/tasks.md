@@ -1,5 +1,36 @@
 # Tasks: Phase 05 — Grounded Generation
 
+> **Stabilization note (2026-12-08):** Tasks T05-01..T05-28 reflect the
+> original Phase 05 delivery. The stabilization run (branch
+> `fix/phase-05-stabilization`) introduced additional work items for each
+> deviation in the register (D-01..D-12); these are tracked as FR-05-S01..S11
+> in `stabilization-requirements.md` and evidenced under
+> `.agents/tasks/nrg-nexus-phase-05-stabilization-2026-12-08/`.
+> Completed stabilization items:
+> - **P05-01** (FR-05-S01): Conservative UTF-8 + special-token upper-bound
+>   tokenizer replacing MiniLM-only counting; boundary condition tests pass.
+> - **P05-02** (FR-05-S02): Fail-closed extractive support in `grounding.py`;
+>   50-char heuristic retained as diagnostic only.
+> - **P05-03** (FR-05-S03): Conservative extractive design implemented;
+>   response contract versioned in `evidence/extractive-response-v1.md`.
+> - **P05-04** (FR-05-S04): `providers/ollama.py` reduced to re-export;
+>   `think=False` placed at request top level; outbound payload verified.
+>   CLI `generate` completes in both modes against indexed corpus. TD-022
+>   closed on evidence.
+> - **P05-05** (FR-05-S05): Actual-model assertions corrected (150 MW,
+>   synthetic attribution, `answer=None` abstention, injection with
+>   malicious evidence).
+> - **P05-06** (FR-05-S06): Full metrics evaluation (correctness, coverage,
+>   citation validity, faithfulness, abstention recall/precision, latency);
+>   development variants complete; held-out awaiting threshold confirmation.
+> - **P05-07** (FR-05-S07): Evidence freshness/eligibility checks added.
+> - **P05-08** (FR-05-S08): Fail-closed grounding; outcome taxonomy enforced.
+> - **TD-019/020** (FR-05-S09): Boundary verification and fallback
+>   distinction completed with actual evidence.
+> - **Security** (FR-05-S10): Report redaction, loopback, transport checks pass.
+
+
+
 Implementation tasks for Phase 05, ordered by dependency. Each task links to
 FRs/ACs, lists expected files, and specifies test requirements.
 

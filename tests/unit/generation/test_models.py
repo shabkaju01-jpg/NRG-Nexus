@@ -1,4 +1,5 @@
 """Tests for generation models — AC-05-052."""
+
 from __future__ import annotations
 
 import pytest
@@ -10,6 +11,7 @@ from nrg_nexus.generation.models import (
     GenerationResponse,
 )
 from nrg_nexus.ingestion.models import SourceType
+from tests.integration.generation.conftest import make_retrieval_response
 
 _SHA256 = "a" * 64
 
@@ -112,8 +114,10 @@ def test_citation_has_required_fields():
 
 def test_generation_request_model():
     """GenerationRequest is a valid Pydantic model."""
-    req = GenerationRequest(query="What is the capacity?")
+    retrieval = make_retrieval_response()
+    req = GenerationRequest(query="What is the capacity?", retrieval_response=retrieval)
     assert req.query == "What is the capacity?"
+    assert req.retrieval_response == retrieval
 
 
 def test_diagnostics_model_is_valid():

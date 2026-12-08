@@ -1,6 +1,34 @@
 # ADR 0015 — Citation integrity approach (no model-supplied metadata)
 
-Status: Accepted (Phase 05)
+Status: Amended (Phase 05 stabilization, 2026-12-08)
+
+> **Stabilization amendment:** The original decision established answer-level
+> integer citations, where a single valid index validated the whole answer.
+> This was deviation D-05 in the stabilization register. The amendment records
+> the corrected claim-level / conservative extractive design; the core
+> principle of application-state-only metadata is unchanged and strengthened.
+
+## Stabilization amendment — Claim-level / extractive citation integrity (FR-05-S03)
+
+**Corrected design (conservative extractive):** Every delivered sentence is
+derived from cited evidence. A single valid citation index cannot authorize an
+unsupported additional claim. Unknown, omitted, stale, and unauthorized
+citation references are rejected with recorded reasons, not silently treated as
+passing. The response contract is documented and versioned (v1 recorded in
+`evidence/extractive-response-v1.md`).
+
+**Synthetic vs external-market source boundaries** are preserved in every
+delivered citation; citation validation never references text omitted from the
+actual prompt.
+
+**Citation index validation** remains application-state-only: only the integer
+index `N` from the model's output is used, looked up in `prompt_items[N-1]`.
+All provenance fields come from that `EvidenceItem`. No field from model text
+output is used to populate any `Citation` field. This principle is unchanged.
+
+**Evidence:** AC-S11..S14 all PASS on the stabilization run. See
+`.agents/tasks/nrg-nexus-phase-05-stabilization-2026-12-08/verification/targeted/`.
+
 
 ## Context
 

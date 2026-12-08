@@ -1,0 +1,14 @@
+.venv/Scripts/python.exe -m nrg_nexus.generation.cli benchmark --fixture phase05-verification/evidence/evaluation/development.json --variant GB05-04
+python.exe : 
+At line:7 char:3
++   & .venv/Scripts/python.exe -m nrg_nexus.generation.cli benchmark -- ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]
+Loading weights: 100%|##########| 103/103 [00:00<00:00, 1710.96it/s]
+GB05-04: answer_rate=6/10 abstention_rate=0/10 mean_latency=9667ms
+
+Report: data\reports\generation\benchmark_20261208T035135Z.json
+exit=0
