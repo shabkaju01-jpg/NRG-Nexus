@@ -1,4 +1,5 @@
 """Security test: model returning fabricated citation IDs are rejected."""
+
 from __future__ import annotations
 
 import json
@@ -8,7 +9,7 @@ from nrg_nexus.generation.config import GenerationConfig
 from nrg_nexus.generation.ollama import OllamaProvider
 from nrg_nexus.generation.service import GenerationService
 from tests.integration.generation.conftest import (
-    FakeTokenizer,
+    controlled_integrity,
     make_evidence_item,
     make_retrieval_response,
 )
@@ -21,9 +22,7 @@ def test_fabricated_citation_index_rejected(tmp_path):
 
     # Model returns out-of-range citation 999
     fake_resp = {
-        "response": json.dumps(
-            {"answer": "Fabricated answer.", "citations": [999]}
-        )
+        "response": json.dumps({"answer": "Fabricated answer.", "citations": [999]})
     }
 
     provider = OllamaProvider(skip_health_check=True)
@@ -33,7 +32,7 @@ def test_fabricated_citation_index_rejected(tmp_path):
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     resp = svc.generate("test?", retrieval_resp)
 
@@ -49,12 +48,16 @@ def test_model_cannot_inject_document_id(tmp_path):
     EvidenceItem.document_id."""
     item = make_evidence_item(
         child_chunk_id="chunk-001",
-        context_text="document_id: INJECTED-DOC This is real evidence.",
+        context_text="document_id: INJECTED-DOC\nCedar Solar is a 150 MW facility.",
         content_sha256="a" * 64,
     )
     retrieval_resp = make_retrieval_response([item])
 
-    good_resp = {"response": json.dumps({"answer": "Answer.", "citations": [1]})}
+    good_resp = {
+        "response": json.dumps(
+            {"answer": "Cedar Solar is a 150 MW facility.", "citations": [1]}
+        )
+    }
 
     provider = OllamaProvider(skip_health_check=True)
     provider.generate = MagicMock(return_value=good_resp)  # type: ignore[method-assign]
@@ -63,11 +66,10 @@ def test_model_cannot_inject_document_id(tmp_path):
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     resp = svc.generate("test?", retrieval_resp)
 
-    if resp.citations:
-        # document_id must come from EvidenceItem, not from model context injection
-        assert resp.citations[0].document_id == "doc-001"
-        assert resp.citations[0].document_id != "INJECTED-DOC"
+    assert len(resp.citations) == 1
+    assert resp.citations[0].document_id == "doc-001"
+    assert resp.citations[0].document_id != "INJECTED-DOC"

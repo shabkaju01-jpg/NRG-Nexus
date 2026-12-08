@@ -1,4 +1,5 @@
 """Tests for OllamaProvider — AC-05-001..006."""
+
 from __future__ import annotations
 
 import json
@@ -22,7 +23,17 @@ def _make_http_response(body: bytes, status: int = 200) -> MagicMock:
 
 
 def _valid_tags_response() -> bytes:
-    return json.dumps({"models": [{"name": "qwen3:4b"}]}).encode()
+    return json.dumps(
+        {
+            "models": [{"name": "qwen3:4b"}],
+            "model_info": {
+                "general.architecture": "qwen3",
+                "tokenizer.ggml.model": "gpt2",
+                "tokenizer.ggml.pre": "qwen2",
+                "qwen3.context_length": 262144,
+            },
+        }
+    ).encode()
 
 
 def _make_provider_with_mocked_health(urlopen_mock: MagicMock) -> OllamaProvider:
@@ -44,7 +55,7 @@ def test_loopback_url_accepted():
 
 def test_init_with_ollama_unavailable():
     """AC-05-001: __init__ with Ollama not reachable raises ERR-GEN-001."""
-    with patch("urllib.request.urlopen", side_effect=OSError("refused")):
+    with patch("urllib.request.OpenerDirector.open", side_effect=OSError("refused")):
         with pytest.raises(GenerationError) as exc_info:
             OllamaProvider()
     assert exc_info.value.code == ErrorCode.OLLAMA_UNAVAILABLE.value
@@ -53,7 +64,7 @@ def test_init_with_ollama_unavailable():
 def test_generate_includes_required_params():
     """AC-05-003: generate() request includes model, num_ctx, num_predict,
     temperature, think, stream=False."""
-    with patch("urllib.request.urlopen") as mock_urlopen:
+    with patch("urllib.request.OpenerDirector.open") as mock_urlopen:
         mock_urlopen.return_value = _make_http_response(_valid_tags_response())
         provider = OllamaProvider()
 
@@ -61,6 +72,8 @@ def test_generate_includes_required_params():
         gen_resp_body = {
             "response": '{"answer": "test", "citations": [1]}',
             "eval_count": 10,
+            "done": True,
+            "done_reason": "stop",
         }
         gen_resp = json.dumps(gen_resp_body).encode()
         mock_urlopen.return_value = _make_http_response(gen_resp)
@@ -73,7 +86,7 @@ def test_generate_includes_required_params():
             captured_body.append(req.data)
             return _make_http_response(gen_resp)
 
-        with patch("urllib.request.urlopen", side_effect=capture_urlopen):
+        with patch("urllib.request.OpenerDirector.open", side_effect=capture_urlopen):
             provider.generate("test prompt")
 
         body = json.loads(captured_body[0])
@@ -83,12 +96,13 @@ def test_generate_includes_required_params():
         assert opts["num_ctx"] == 4096
         assert opts["num_predict"] == 512
         assert opts["temperature"] == 0.0
-        assert opts["think"] is False
+        assert body["think"] is False
+        assert "think" not in opts
 
 
 def test_generate_http_503_raises_err_gen_002():
     """AC-05-004: HTTP 503 raises ERR-GEN-002."""
-    with patch("urllib.request.urlopen") as mock_urlopen:
+    with patch("urllib.request.OpenerDirector.open") as mock_urlopen:
         mock_urlopen.return_value = _make_http_response(_valid_tags_response())
         provider = OllamaProvider()
 
@@ -103,7 +117,7 @@ def test_generate_http_503_raises_err_gen_002():
 
 def test_generate_invalid_json_raises_err_gen_003():
     """AC-05-005: response body 'not json' raises ERR-GEN-003."""
-    with patch("urllib.request.urlopen") as mock_urlopen:
+    with patch("urllib.request.OpenerDirector.open") as mock_urlopen:
         mock_urlopen.return_value = _make_http_response(_valid_tags_response())
         provider = OllamaProvider()
 
@@ -115,7 +129,7 @@ def test_generate_invalid_json_raises_err_gen_003():
 
 def test_generate_timeout_raises_err_gen_004():
     """AC-05-006: timeout raises ERR-GEN-004."""
-    with patch("urllib.request.urlopen") as mock_urlopen:
+    with patch("urllib.request.OpenerDirector.open") as mock_urlopen:
         mock_urlopen.return_value = _make_http_response(_valid_tags_response())
         provider = OllamaProvider()
 

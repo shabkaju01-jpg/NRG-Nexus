@@ -3,6 +3,7 @@
 Maps each acceptance criterion to a test function.
 All Ollama calls are mocked; no live Ollama required.
 """
+
 from __future__ import annotations
 
 import json
@@ -29,6 +30,7 @@ from nrg_nexus.generation.prompt import SYSTEM_PROMPT, PromptBuilder
 from nrg_nexus.generation.service import GenerationService
 from tests.integration.generation.conftest import (
     FakeTokenizer,
+    controlled_integrity,
     make_evidence_item,
     make_retrieval_response,
 )
@@ -49,7 +51,7 @@ def _make_service(ollama_resp: dict, tmp_path: Path, evidence_items=None):
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     return svc, retrieval_resp
 
@@ -74,15 +76,17 @@ def _diag(**kwargs) -> GenerationDiagnostics:
 
 # ---- AC-05-001: OllamaProvider unreachable raises ERR-GEN-001 ---------------
 
+
 def test_ac_05_001_ollama_unavailable():
     """AC-05-001: __init__ with Ollama not reachable raises ERR-GEN-001."""
-    with patch("urllib.request.urlopen", side_effect=OSError("refused")):
+    with patch("urllib.request.OpenerDirector.open", side_effect=OSError("refused")):
         with pytest.raises(GenerationError) as exc_info:
             OllamaProvider()
     assert exc_info.value.code == ErrorCode.OLLAMA_UNAVAILABLE.value
 
 
 # ---- AC-05-002: non-loopback URL raises ValueError --------------------------
+
 
 def test_ac_05_002_non_loopback_url():
     """AC-05-002: non-loopback base_url raises ValueError."""
@@ -92,6 +96,7 @@ def test_ac_05_002_non_loopback_url():
 
 # ---- AC-05-003: inference request includes required params ------------------
 
+
 def test_ac_05_003_inference_params():
     """AC-05-003: every inference call includes required parameters."""
     provider = OllamaProvider(skip_health_check=True)
@@ -100,15 +105,20 @@ def test_ac_05_003_inference_params():
     def capture(req, timeout=None):
         captured.append(req.data)
         resp = MagicMock()
-        resp.read.return_value = json.dumps({
-            "response": '{"answer": "x", "citations": []}',
-            "eval_count": 1,
-        }).encode()
+        resp.status = 200
+        resp.read.return_value = json.dumps(
+            {
+                "response": '{"answer": "x", "citations": []}',
+                "eval_count": 1,
+                "done": True,
+                "done_reason": "stop",
+            }
+        ).encode()
         resp.__enter__ = MagicMock(return_value=resp)
         resp.__exit__ = MagicMock(return_value=False)
         return resp
 
-    with patch("urllib.request.urlopen", side_effect=capture):
+    with patch("urllib.request.OpenerDirector.open", side_effect=capture):
         provider.generate("test prompt")
 
     body = json.loads(captured[0])
@@ -118,17 +128,20 @@ def test_ac_05_003_inference_params():
     assert opts["num_ctx"] == 4096
     assert opts["num_predict"] == 512
     assert opts["temperature"] == 0.0
-    assert opts["think"] is False
+    assert body["think"] is False
+    assert "think" not in opts
 
 
 # ---- AC-05-004: HTTP 503 raises ERR-GEN-002 ---------------------------------
 
+
 def test_ac_05_004_http_503():
     """AC-05-004: HTTP 503 raises ERR-GEN-002."""
     import urllib.error
+
     provider = OllamaProvider(skip_health_check=True)
     exc = urllib.error.HTTPError(url=None, code=503, msg="SU", hdrs=None, fp=None)  # type: ignore
-    with patch("urllib.request.urlopen", side_effect=exc):
+    with patch("urllib.request.OpenerDirector.open", side_effect=exc):
         with pytest.raises(GenerationError) as ei:
             provider.generate("test")
     assert ei.value.code == ErrorCode.OLLAMA_HTTP_ERROR.value
@@ -136,14 +149,16 @@ def test_ac_05_004_http_503():
 
 # ---- AC-05-005: invalid JSON raises ERR-GEN-003 -----------------------------
 
+
 def test_ac_05_005_invalid_json():
     """AC-05-005: response body 'not json' raises ERR-GEN-003."""
     provider = OllamaProvider(skip_health_check=True)
     resp = MagicMock()
+    resp.status = 200
     resp.read.return_value = b"not json"
     resp.__enter__ = MagicMock(return_value=resp)
     resp.__exit__ = MagicMock(return_value=False)
-    with patch("urllib.request.urlopen", return_value=resp):
+    with patch("urllib.request.OpenerDirector.open", return_value=resp):
         with pytest.raises(GenerationError) as ei:
             provider.generate("test")
     assert ei.value.code == ErrorCode.RESPONSE_PARSE_ERROR.value
@@ -151,16 +166,18 @@ def test_ac_05_005_invalid_json():
 
 # ---- AC-05-006: timeout raises ERR-GEN-004 ----------------------------------
 
+
 def test_ac_05_006_timeout():
     """AC-05-006: timeout raises ERR-GEN-004."""
     provider = OllamaProvider(skip_health_check=True)
-    with patch("urllib.request.urlopen", side_effect=TimeoutError()):
+    with patch("urllib.request.OpenerDirector.open", side_effect=TimeoutError()):
         with pytest.raises(GenerationError) as ei:
             provider.generate("test")
     assert ei.value.code == ErrorCode.INFERENCE_TIMEOUT.value
 
 
 # ---- AC-05-007: selection within budget -------------------------------------
+
 
 def test_ac_05_007_selection_within_budget():
     """AC-05-007: items exceeding budget excluded; total tokens <= 3328."""
@@ -187,6 +204,7 @@ def test_ac_05_007_selection_within_budget():
 
 # ---- AC-05-008: items not split ---------------------------------------------
 
+
 def test_ac_05_008_no_item_split():
     """AC-05-008: selected items are whole, unmodified."""
     item = make_evidence_item(context_text="X" * 100)
@@ -197,11 +215,13 @@ def test_ac_05_008_no_item_split():
 
 # ---- AC-05-009: omitted count -----------------------------------------------
 
+
 def test_ac_05_009_omitted_count():
     """AC-05-009: budget_omitted_count equals number of dropped items."""
 
     class BigTokenizer:
         """Returns INPUT_BUDGET+1 for second item, 10 for first."""
+
         def __init__(self):
             self._n = 0
 
@@ -233,6 +253,7 @@ def test_ac_05_009_omitted_count():
 
 # ---- AC-05-010: zero items raises ERR-GEN-006 --------------------------------
 
+
 def test_ac_05_010_zero_items_raises():
     """AC-05-010: zero items fitting budget raises ERR-GEN-006."""
 
@@ -249,6 +270,7 @@ def test_ac_05_010_zero_items_raises():
 
 # ---- AC-05-011: invariant input_tokens + 512 + 256 <= 4096 ------------------
 
+
 def test_ac_05_011_budget_invariant():
     """AC-05-011: input_tokens_estimated + 512 + 256 <= 4096."""
     items = [make_evidence_item(context_text="A" * 50)]
@@ -260,6 +282,7 @@ def test_ac_05_011_budget_invariant():
 
 # ---- AC-05-012: first item prompt format ------------------------------------
 
+
 def test_ac_05_012_first_item_format():
     """AC-05-012: first item appears as [1] child_chunk_id: ..."""
     item = make_evidence_item(child_chunk_id="chunk-abc", context_text="text")
@@ -270,9 +293,11 @@ def test_ac_05_012_first_item_format():
 
 # ---- AC-05-013: no provenance in evidence block ----------------------------
 
+
 def test_ac_05_013_no_provenance_in_prompt():
     """AC-05-013: prompt does not contain provenance or score fields."""
     from tests.unit.generation.conftest import make_evidence_item as make_unit_item
+
     item = make_unit_item(document_id="DOC-SECRET", source_uri="http://secret.com")
     prompt = PromptBuilder.build("Q?", [item])
     assert "DOC-SECRET" not in prompt
@@ -282,6 +307,7 @@ def test_ac_05_013_no_provenance_in_prompt():
 
 
 # ---- AC-05-014: query appears with Question: prefix -------------------------
+
 
 def test_ac_05_014_query_prefix():
     """AC-05-014: query appears verbatim with 'Question:' prefix."""
@@ -293,6 +319,7 @@ def test_ac_05_014_query_prefix():
 
 # ---- AC-05-015: system prompt instructions ----------------------------------
 
+
 def test_ac_05_015_system_prompt():
     """AC-05-015: system prompt includes citation-by-index, JSON schema, abstention."""
     assert '"answer"' in SYSTEM_PROMPT
@@ -302,6 +329,7 @@ def test_ac_05_015_system_prompt():
 
 
 # ---- AC-05-016..018: citation mapper ----------------------------------------
+
 
 def test_ac_05_016_out_of_range_discarded():
     """AC-05-016: index 0, negative, > len(prompt_items) discarded with warning."""
@@ -331,6 +359,7 @@ def test_ac_05_018_duplicate_one_citation():
 
 # ---- AC-05-019: Citation fields match EvidenceItem --------------------------
 
+
 def test_ac_05_019_citation_fields_match():
     """AC-05-019: Citation fields match EvidenceItem exactly."""
     item = make_evidence_item()
@@ -342,6 +371,7 @@ def test_ac_05_019_citation_fields_match():
 
 # ---- AC-05-020: Citation has no model-sourced fields -------------------------
 
+
 def test_ac_05_020_no_model_sourced_fields():
     """AC-05-020: Citation has no model-output fields."""
     item = make_evidence_item()
@@ -351,6 +381,7 @@ def test_ac_05_020_no_model_sourced_fields():
 
 
 # ---- AC-05-021..025: response parser ----------------------------------------
+
 
 def test_ac_05_021_valid_json():
     p = ResponseParser()
@@ -388,6 +419,7 @@ def test_ac_05_025_missing_answer_key():
 
 # ---- AC-05-026: missing citations key --------------------------------------
 
+
 def test_ac_05_026_missing_citations_key():
     p = ResponseParser()
     with pytest.raises(GenerationError) as ei:
@@ -397,10 +429,15 @@ def test_ac_05_026_missing_citations_key():
 
 # ---- AC-05-027: Layer 2 — out-of-range index discarded ----------------------
 
+
 def test_ac_05_027_layer2_out_of_range():
     """AC-05-027: citation index 7 when only 3 items → discarded, not exception."""
     items = [
-        make_evidence_item(child_chunk_id=f"c{i}", content_sha256=chr(97 + i) * 64)
+        make_evidence_item(
+            child_chunk_id=f"c{i}",
+            parent_chunk_id=f"p{i}",
+            content_sha256=chr(97 + i) * 64,
+        )
         for i in range(3)
     ]
     mapper = CitationMapper()
@@ -410,6 +447,7 @@ def test_ac_05_027_layer2_out_of_range():
 
 
 # ---- AC-05-028: Layer 3 checks ----------------------------------------------
+
 
 def test_ac_05_028_layer3_answer_too_long():
     item = make_evidence_item()
@@ -421,6 +459,7 @@ def test_ac_05_028_layer3_answer_too_long():
 
 
 # ---- AC-05-029: Layer 4 no warning when substring present -------------------
+
 
 def test_ac_05_029_layer4_substring_no_warning():
     text = (
@@ -437,6 +476,7 @@ def test_ac_05_029_layer4_substring_no_warning():
 
 # ---- AC-05-030: Layer 4 warning when no substring ---------------------------
 
+
 def test_ac_05_030_layer4_no_substring_warns():
     item = make_evidence_item(context_text="Wind turbine data only.")
     checker = GroundingChecker()
@@ -447,6 +487,7 @@ def test_ac_05_030_layer4_no_substring_warns():
 
 
 # ---- AC-05-031..035: abstention ---------------------------------------------
+
 
 def test_ac_05_031_empty_evidence_abstains(tmp_path):
     svc, _ = _make_service({"response": "{}"}, tmp_path)
@@ -487,11 +528,17 @@ def test_ac_05_035_no_citations_abstains(tmp_path):
 
 # ---- AC-05-036..039: service integration ------------------------------------
 
+
 def test_ac_05_036_valid_response(tmp_path):
     svc, retrieval_resp = _make_service(
-        {"response": json.dumps(
-            {"answer": "Cedar Solar is 150 MW.", "citations": [1]}
-        )},
+        {
+            "response": json.dumps(
+                {
+                    "answer": "Cedar Solar has an installed capacity of 150 MW.",
+                    "citations": [1],
+                }
+            )
+        },
         tmp_path,
     )
     resp = svc.generate("test?", retrieval_resp)
@@ -504,13 +551,20 @@ def test_ac_05_037_citation_matches_item(tmp_path):
     item = make_evidence_item(child_chunk_id="chunk-abc")
     provider = OllamaProvider(skip_health_check=True)
     provider.generate = MagicMock(  # type: ignore[method-assign]
-        return_value={"response": json.dumps({"answer": "Answer.", "citations": [1]})}
+        return_value={
+            "response": json.dumps(
+                {
+                    "answer": "Cedar Solar has an installed capacity of 150 MW.",
+                    "citations": [1],
+                }
+            )
+        }
     )
     svc = GenerationService(
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     resp = svc.generate("test?", make_retrieval_response([item]))
     assert resp.citations[0].child_chunk_id == "chunk-abc"
@@ -518,7 +572,15 @@ def test_ac_05_037_citation_matches_item(tmp_path):
 
 def test_ac_05_038_stage_latencies(tmp_path):
     svc, retrieval_resp = _make_service(
-        {"response": json.dumps({"answer": "Answer.", "citations": [1]})}, tmp_path
+        {
+            "response": json.dumps(
+                {
+                    "answer": "Cedar Solar has an installed capacity of 150 MW.",
+                    "citations": [1],
+                }
+            )
+        },
+        tmp_path,
     )
     resp = svc.generate("test?", retrieval_resp)
     for key in ("budget", "prompt_build", "inference", "parse", "grounding", "total"):
@@ -527,7 +589,11 @@ def test_ac_05_038_stage_latencies(tmp_path):
 
 def test_ac_05_039_evidence_counts(tmp_path):
     items = [
-        make_evidence_item(child_chunk_id=f"c{i}", content_sha256=chr(97 + i) * 64)
+        make_evidence_item(
+            child_chunk_id=f"c{i}",
+            parent_chunk_id=f"p{i}",
+            content_sha256=chr(97 + i) * 64,
+        )
         for i in range(2)
     ]
     provider = OllamaProvider(skip_health_check=True)
@@ -538,13 +604,14 @@ def test_ac_05_039_evidence_counts(tmp_path):
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     resp = svc.generate("test?", make_retrieval_response(items))
     assert resp.diagnostics.evidence_count_in == 2
 
 
 # ---- AC-05-040: report written -----------------------------------------------
+
 
 def test_ac_05_040_report_written(tmp_path):
     report_dir = tmp_path / "reports"
@@ -560,7 +627,7 @@ def test_ac_05_040_report_written(tmp_path):
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=report_dir,
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     resp = svc.generate("test?", make_retrieval_response())
     report_path = report_dir / f"generation_{resp.diagnostics.run_id}.json"
@@ -569,9 +636,11 @@ def test_ac_05_040_report_written(tmp_path):
 
 # ---- AC-05-041..044: CLI -------------------------------------------------------
 
+
 def test_ac_05_041_cli_json_output(capsys):
     with patch("nrg_nexus.generation.cli._run_generate", return_value=0):
         from nrg_nexus.generation.cli import main
+
         exit_code = main(["generate", "--query", "test?", "--json"])
     assert exit_code == 0
 
@@ -579,6 +648,7 @@ def test_ac_05_041_cli_json_output(capsys):
 def test_ac_05_042_cli_human_output(capsys):
     with patch("nrg_nexus.generation.cli._run_generate", return_value=0):
         from nrg_nexus.generation.cli import main
+
         exit_code = main(["generate", "--query", "test?"])
     assert exit_code == 0
 
@@ -586,6 +656,7 @@ def test_ac_05_042_cli_human_output(capsys):
 def test_ac_05_043_cli_ollama_unavailable(capsys):
     with patch("nrg_nexus.generation.cli._run_generate", return_value=1):
         from nrg_nexus.generation.cli import main
+
         exit_code = main(["generate", "--query", "test?"])
     assert exit_code == 1
 
@@ -593,11 +664,13 @@ def test_ac_05_043_cli_ollama_unavailable(capsys):
 def test_ac_05_044_benchmark_subcommand(tmp_path, capsys):
     with patch("nrg_nexus.generation.cli._run_benchmark", return_value=0):
         from nrg_nexus.generation.cli import main
+
         exit_code = main(["benchmark", "--fixture", str(tmp_path / "nonexistent.json")])
     assert exit_code == 0
 
 
 # ---- AC-05-045..047: observability ------------------------------------------
+
 
 def test_ac_05_045_run_id_is_uuid4(tmp_path):
     svc, retrieval_resp = _make_service(
@@ -626,6 +699,7 @@ def test_ac_05_047_warnings_list(tmp_path):
 
 # ---- AC-05-048..055: NFR checks ---------------------------------------------
 
+
 def test_ac_05_048_ruff_no_violations():
     """AC-05-048: ruff exits 0 (verified in CI/post-implementation run)."""
     # This acceptance test documents the requirement; actual ruff is run in CI.
@@ -649,6 +723,7 @@ def test_ac_05_050_unit_tests_no_live_ollama(tmp_path):
 def test_ac_05_051_no_tiktoken_import():
     """AC-05-051: generation module has no import tiktoken."""
     import nrg_nexus.generation
+
     gen_path = Path(nrg_nexus.generation.__file__).parent
     for py_file in gen_path.rglob("*.py"):
         source = py_file.read_text(encoding="utf-8")
@@ -670,6 +745,7 @@ def test_ac_05_052_response_frozen_and_serializable(tmp_path):
 def test_ac_05_053_prompt_no_provenance(tmp_path):
     """AC-05-053: constructed prompt does not contain source_uri, document_id, etc."""
     from tests.unit.generation.conftest import make_evidence_item as make_unit_item
+
     item = make_unit_item(document_id="DOC-SECRET", source_uri="http://secret.internal")
     retrieval_resp = make_retrieval_response([item])
 
@@ -686,15 +762,17 @@ def test_ac_05_053_prompt_no_provenance(tmp_path):
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     svc.generate("test?", retrieval_resp)
 
-    assert len(captured_prompts) == 1
-    prompt = captured_prompts[0]
-    assert "DOC-SECRET" not in prompt
-    assert "http://secret.internal" not in prompt
-    assert "content_sha256" not in prompt
+    assert len(captured_prompts) == 2
+    for prompt in captured_prompts:
+        assert "DOC-SECRET" not in prompt
+        assert "http://secret.internal" not in prompt
+        assert "content_sha256" not in prompt
+        assert "document_id" not in prompt
+        assert "rrf_score" not in prompt
 
 
 def test_ac_05_054_no_external_http(tmp_path):
@@ -715,7 +793,7 @@ def test_ac_05_054_no_external_http(tmp_path):
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     svc.generate("test?", retrieval_resp)
 
@@ -730,13 +808,15 @@ def test_ac_05_055_content_sha256_matches(tmp_path):
     retrieval_resp = make_retrieval_response([item])
     provider = OllamaProvider(skip_health_check=True)
     provider.generate = MagicMock(  # type: ignore[method-assign]
-        return_value={"response": json.dumps({"answer": "A.", "citations": [1]})}
+        return_value={
+            "response": json.dumps({"answer": item.context_text, "citations": [1]})
+        }
     )
     svc = GenerationService(
         config=GenerationConfig(),
         ollama_provider=provider,
         report_dir=tmp_path / "reports",
-        tokenizer=FakeTokenizer(),
+        integrity=controlled_integrity(),
     )
     resp = svc.generate("test?", retrieval_resp)
     assert len(resp.citations) == 1

@@ -1,4 +1,5 @@
 """Security tests: loopback enforcement — NFR-05-002, AC-05-002."""
+
 from __future__ import annotations
 
 import pytest
@@ -27,7 +28,7 @@ def test_loopback_ipv4_accepted():
     assert "127.0.0.1" in provider._base_url
 
 
-def test_loopback_localhost_accepted():
-    """http://localhost:11434 is accepted."""
-    provider = OllamaProvider(base_url="http://localhost:11434", skip_health_check=True)
-    assert "localhost" in provider._base_url
+def test_loopback_localhost_rejected():
+    """Only the canonical IPv4 loopback origin is accepted."""
+    with pytest.raises(ValueError, match="ERR-GEN-016"):
+        OllamaProvider(base_url="http://localhost:11434", skip_health_check=True)
