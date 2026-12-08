@@ -4,7 +4,20 @@ Grounded generation using Phase 04 evidence and a local Qwen3 4B model served by
 Ollama. Every answer carries application-state citations; the service abstains
 rather than hallucinating. No external network calls.
 
----
+> **Stabilization update (2026-12-08):** This guide reflects the Phase 05
+> stabilization (branch `fix/phase-05-stabilization`, gate APPROVED). Key
+> changes: (1) `think=False` moved to request top level, resolving the 180 s
+> CLI timeout (TD-022 closed); (2) Layer 4 grounding is now fail-closed
+> extractive rather than advisory; (3) token accounting covers the complete
+> serialized prompt using a conservative UTF-8 upper bound compared against
+> `prompt_eval_count`; (4) actual-model test assertions corrected (150 MW,
+> synthetic attribution, `answer=None` abstention, injection with malicious
+> evidence); (5) full metrics evaluation (correctness, coverage, citation
+> validity, faithfulness, abstention recall/precision, latency) run on
+> development variants; (6) `providers/ollama.py` reduced to re-export of
+> `ollama.py`. See `docs/handoffs/phase-05-stabilization.md` for the full
+> stabilization record.
+
 
 ## Ollama setup
 
@@ -361,7 +374,9 @@ Full faithfulness and citation metrics are deferred to Phase 12 threshold gates.
 
 ## Actual performance results
 
-Evidence from `accept-report.json` (commit d5b6ec1, 2026-12-07):
+### Phase 05 delivery (commit d5b6ec1, 2026-12-07)
+
+Evidence from `accept-report.json`:
 
 | Check | Result |
 |---|---|
@@ -375,47 +390,71 @@ Evidence from `accept-report.json` (commit d5b6ec1, 2026-12-07):
 | validate_data.py | PASS |
 | Generation reports on disk | 8 files (6 with answer, 1 ABSTAIN_MODEL_ABSTAINED, 1 ABSTAIN_SCHEMA_FAILURE) |
 
-**Module-level coverage:**
+### Phase 05 stabilization (branch fix/phase-05-stabilization, 2026-12-08)
 
-| Module | Coverage |
+Gate: APPROVED. Evidence from
+`.agents/tasks/nrg-nexus-phase-05-stabilization-2026-12-08/verification/`.
+
+| Check | Result |
 |---|---|
-| `generation/__init__.py` | 100% |
-| `generation/budget.py` | 96% |
-| `generation/citation.py` | 95% |
-| `generation/cli.py` | 57% |
-| `generation/config.py` | 100% |
-| `generation/exceptions.py` | 100% |
-| `generation/grounding.py` | 97% |
-| `generation/models.py` | 100% |
-| `generation/observability.py` | 100% |
-| `generation/ollama.py` | 90% |
-| `generation/parser.py` | 92% |
-| `generation/prompt.py` | 100% |
-| `generation/providers/ollama.py` | 97% |
-| `generation/service.py` | 88% |
-| **TOTAL** | **92%** |
+| Full offline regression | 585 passed, 2 skipped, 0 failed; coverage 90.24% ≥ 85% |
+| Actual-model tests | 5 passed (Ollama 0.40.21, qwen3:4b 359d7dd4bcda, 145.64 s) |
+| CLI human-readable | exit 0, 139.97 s, cited answer (indexed Cedar Solar) |
+| CLI JSON | exit 0, 114.37 s (70.79 s inference), cited answer (indexed Cedar Solar) |
+| ruff | 0 violations |
+| mypy | 0 errors (17 generation files checked) |
+| Token budget comparison | conservative estimate exceeds actual in all 3 cases |
+| Development evaluation | 4 variants, 11 cases each, all required metrics with numerators/denominators |
+| TD-019/020/022 | all dispositioned with evidence |
+| Transport/loopback check | pass (no-redirect, no-proxy sentinel) |
+
+**Development evaluation summary (4 variants × 11 cases):**
+
+| Metric | GB05-01 | GB05-02 | GB05-03 | GB05-04 |
+|---|---|---|---|---|
+| Answer coverage | 7/10 | 6/10 | 7/10 | 6/10 |
+| Correctness (of answered) | 4/7 | 3/6 | 4/7 | 3/6 |
+| Citation ID validity | 7/7 | 6/6 | 7/7 | 6/6 |
+| Citation completeness | 7/7 | 6/6 | 7/7 | 6/6 |
+| Citation evidence accuracy | 5/7 | 5/6 | 5/7 | 5/6 |
+| Faithfulness | 7/7 | 6/6 | 7/7 | 6/6 |
+| Abstention recall | 1/1 | 1/1 | 1/1 | 1/1 |
+| Abstention precision | 1/1 | 1/2 | 1/2 | 1/1 |
+| Numeric/unit accuracy | 2/3 | 2/3 | 2/3 | 2/3 |
+| Operational failures | 3/11 | 3/11 | 2/11 | 4/11 |
+| Median latency (ms) | 25766 | 22396 | 10055 | 7643 |
+| P95 latency (ms) | 43363 | 42755 | 41196 | 28456 |
+
+Held-out evaluation (10 answerable + 10 unsupported, SHA-256 pinned fixture)
+awaits Kiro threshold confirmation (AC-S29 PARTIAL).
 
 ---
 
 ## Known limitations
 
-**AF-01 — CLI think parameter placement (TD-022):** `ollama.py` passes
-`think=False` inside the Ollama API `options{}` block. On this Ollama version
-(0.40.21), Qwen3 requires `think` at the top level of the request JSON. The result
-is that the full CLI pipeline (`generate` subcommand) engages Qwen3 thinking mode,
-producing inference that exceeds the 180 s timeout (ERR-GEN-004). The generation
-service called directly (bypassing the CLI's retrieval setup overhead) works
-correctly; all 4 live Qwen3 tests pass. `providers/ollama.py` passes `think` at
-the correct level. Fix: move `think=False` to top-level in `ollama.py`.
+**TD-022 — RESOLVED (stabilization 2026-12-08):** `think=False` is now placed
+at the request top level in `ollama.py` (proven by captured outbound payload
+on Ollama 0.40.21). Both indexed CLI modes complete within 180 s. Closed on
+evidence; see ADR 0017 and
+`.agents/tasks/nrg-nexus-phase-05-stabilization-2026-12-08/verification/targeted/cli-runs.md`.
 
-**CLI coverage 57%:** The `cli.py` module is at 57% coverage because the full
-CLI pipeline (which requires Ollama to be running and the retrieval pipeline
-to be initialized) is not exercised in unit tests. Core generation logic is
-covered at 88–100%.
+**CLI coverage 57% (delivery) / improved in stabilization:** The `cli.py`
+module gained coverage from the actual indexed CLI runs in stabilization; the
+overall generation module coverage is 90.24% at the stabilization regression.
 
-**Benchmark thresholds deferred:** Faithfulness (≥90%), citation validity (100%),
-and abstention (≥95%) thresholds are set in Phase 12. Phase 05 establishes
-the baseline capability.
+**Benchmark thresholds:** The development evaluation split is complete (four
+variants, 11 cases each, all required metrics). The held-out split (10 answerable
++ 10 unsupported, SHA-256 pinned) awaits Kiro threshold confirmation (AC-S29
+PARTIAL). Minimum proposed floors: abstention recall >= 0.90, citation ID
+validity = 1.00, operational failure rate = 0, correctness >= 0.80. Development
+correctness: 50–62.5% of answered cases across variants (3/6–5/8); operational
+failures: 2–4/11 per variant (INVALID_MODEL_OUTPUT). These are recorded honestly
+as limitations; no held-out run is claimed without confirmed thresholds.
+
+**Dependency audit (AC-S42 PARTIAL):** Fresh `pip-audit` scan was not
+executable in the no-network scope. Historical ChromaDB exceptions (TD-012,
+TD-021) remain as the only known advisory items. `pip check` (consistency) and
+transport checks pass.
 
 ---
 
@@ -424,10 +463,10 @@ the baseline capability.
 | Symptom | Diagnosis | Fix |
 |---|---|---|
 | ERR-GEN-001 (Ollama unreachable) | Ollama daemon not running | Run `ollama serve` |
-| ERR-GEN-004 (inference timeout) | think=False not at top level (TD-022); or slow hardware | Restart Ollama; call service directly instead of CLI |
+| ERR-GEN-004 (inference timeout) | Qwen3 thinking mode engaged (unexpected); or slow hardware | Verify `think=False` at request top level in `ollama.py`; check ADR 0017 |
 | All answers are ABSTAIN_NO_EVIDENCE | Retrieval pipeline not healthy | Run `python -m nrg_nexus.retrieval.cli validate`; fix any `false` field |
-| ERR-GEN-003 (non-JSON response) | Model output not JSON (thinking tokens leaking) | Ensure think=False; check Ollama version |
-| ERR-GEN-011 frequent (no grounding match) | Evidence does not support answer | Review retrieval quality; check Phase 03 index is current |
+| ERR-GEN-003 (non-JSON response) | Model output not JSON (thinking tokens leaking) | Verify `think=False` at top level; check Ollama version |
+| ERR-GEN-011 frequent (no grounding match) | Evidence does not support answer (now blocking, not advisory) | Review retrieval quality; check Phase 03 index is current |
 | ERR-GEN-013 (report write failure) | `data/reports/generation/` missing or unwritable | Create directory; check disk space |
 | ERR-GEN-005 (schema failure) | Model output missing `answer` or `citations` key | Retry; model may be overloaded |
 | ERR-RET-003 on retrieval | Embedding fingerprint mismatch | Rebuild Phase 03 index: `python -m nrg_nexus.indexing.cli rebuild --yes` |

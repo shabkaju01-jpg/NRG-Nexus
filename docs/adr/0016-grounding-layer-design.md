@@ -1,6 +1,38 @@
 # ADR 0016 — Grounding layer design
 
-Status: Accepted (Phase 05)
+Status: Amended (Phase 05 stabilization, 2026-12-08)
+
+> **Stabilization amendment:** The original decision made Layer 4 advisory and
+> non-blocking, permitting delivery of unsupported answers with only a warning.
+> This was deviation D-02 in the stabilization register. The amendment records
+> the corrected Layer 4 behavior; the four-layer structure and the policies for
+> Layers 1–3 are unchanged.
+
+## Stabilization amendment — Fail-closed Layer 4 (FR-05-S02)
+
+**Corrected Layer 4 behavior:** Layer 4 is no longer advisory. When
+conservative factual support cannot be established for a material claim
+(numerical values, energy units, dates, entity identity, source classification,
+synthetic attribution, unsupported additional claims), the service returns a
+validated extractive response or an abstention, never the unsupported free-form
+answer.
+
+**50-character heuristic:** Retained as an informational diagnostic only.
+It has no blocking role in the production path. AC-05-030 behavior (answer
+still returned on ERR-GEN-011 alone) is superseded by FR-05-S02 for the
+stabilization run.
+
+**Lexical overlap vs entailment:** Lexical overlap (the substring heuristic)
+is explicitly not treated as semantic entailment. Extractive response requires
+the delivered sentence to be derived from cited evidence, not merely to share
+characters.
+
+**No unbenchmarked second LLM call:** The corrected implementation uses one
+inference call per generation on the exercised path (AC-S10 PASS).
+
+**Evidence:** AC-S06..S10 all PASS on the stabilization run. See
+`.agents/tasks/nrg-nexus-phase-05-stabilization-2026-12-08/verification/targeted/`.
+
 
 ## Context
 

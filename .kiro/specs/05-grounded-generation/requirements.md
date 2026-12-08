@@ -632,6 +632,36 @@ following data governance rules apply:
 
 ---
 
+## Stabilization note (2026-12-08)
+
+The following mandatory requirements were weakened or omitted in this document
+(specification commit 002dec7) and are restored as supplemental FR-05-S01..S11
+in `stabilization-requirements.md`. Historical IDs are unchanged; supplemental
+requirements prevail where they conflict with weakened historical text.
+See the full deviation register at
+`.agents/tasks/nrg-nexus-phase-05-stabilization-2026-12-08/spec-deviation-register.md`.
+
+| Deviation | Historical weakness | Restoring requirement |
+|-----------|---------------------|-----------------------|
+| D-01 | FR-05-008/009 count only context_text via MiniLM; no complete-prompt accounting; NFR-05-013 mandates MiniLM | FR-05-S01 |
+| D-02 | FR-05-030 / ADR 0016 Layer 4 advisory and non-blocking; 50-char heuristic only | FR-05-S02 |
+| D-03 | FR-05-031 abstention triggers incomplete; grounding failures ride along in answered response | FR-05-S08 |
+| D-04 | No freshness/eligibility check; FR-05-002 handles only empty evidence | FR-05-S07 |
+| D-05 | FR-05-020..023 / ADR 0015 answer-level citations only; single valid citation validates whole answer | FR-05-S03 |
+| D-06 | FR-05-036 four-metric smoke benchmark; "No minimum thresholds" stated explicitly | FR-05-S06 |
+| D-07 | No indexed-corpus E2E CLI requirement; CLI acceptance via service tests | FR-05-S04 / S05 / S11 |
+| D-08 | Duplicate adapters; unverified think placement; no outbound-payload proof | FR-05-S04 |
+| D-09 | No requirements for actual-model assertion semantics | FR-05-S05 |
+| D-10 | TD-019/TD-020 dispositioned without mandated actual-model boundary verification | FR-05-S09 |
+| D-11 | FR-05-033 requires query_original; NFR-05-011 scope excludes it | FR-05-S10 |
+| D-12 | No stabilization verification procedure; 52/3 aggregate not reconciled | FR-05-S11 |
+
+Stabilization verification completed 2026-12-08. All 12 deviations have
+restoring requirements; none resolved by conformance to weakened text.
+See `stabilization-verification.md` for verification duties and evidence layout.
+
+---
+
 ## Benchmark methodology
 
 The Phase 05 generation benchmark (GB05-01..GB05-04) uses
